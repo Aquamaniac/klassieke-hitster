@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a22">
+<title>Klassieke Hitster – Kersteditie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --goud:#c8a45d; --goud-licht:#e6cf9a; --lijn:rgba(200,164,93,.35);
+    --creme:#f4eee2; --donker:#10261e; --wijn:#7d1d2c; --groen:#3c7a5a; --fout:#9b2c35;
+    --serif:"Cormorant Garamond",Georgia,serif; --sans:Inter,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{font-family:var(--sans);color:var(--creme);font-size:15px;line-height:1.5;overflow-x:hidden;
+    background:radial-gradient(ellipse at 50% -10%,#1d4a3a 0%,#0f2a22 45%,#07170f 100%) fixed}
+  /* dunne gouden lijst rond het scherm */
+  body::before{content:"";position:fixed;top:max(10px,env(safe-area-inset-top));bottom:max(10px,env(safe-area-inset-bottom));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));border:1px solid var(--lijn);pointer-events:none;z-index:6}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:0}
+  main{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:calc(38px + env(safe-area-inset-top)) 22px calc(44px + env(safe-area-inset-bottom))}
+
+  header{text-align:center;margin-bottom:26px}
+  .ornament{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--goud)}
+  .ornament::before,.ornament::after{content:"";height:1px;width:56px;background:linear-gradient(90deg,transparent,var(--goud))}
+  .ornament::after{transform:scaleX(-1)}
+  .ornament svg{width:18px;height:18px}
+  .eyebrow{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--goud);margin-top:12px}
+  h1{font-family:var(--serif);font-weight:600;margin:4px 0 0;font-size:clamp(40px,11vw,56px);line-height:1.05;color:var(--creme);letter-spacing:.01em}
+  .sub{font-family:var(--serif);font-style:italic;font-size:19px;color:var(--goud-licht);margin:6px 0 0}
+
+  .kaart{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.02));border:1px solid var(--lijn);
+    border-radius:3px;padding:30px 24px 26px;margin-bottom:22px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+  .kaart::before{content:"";position:absolute;inset:6px;border:1px solid rgba(200,164,93,.12);pointer-events:none}
+  .kaartnr{text-align:center;font-size:11px;font-weight:500;letter-spacing:.32em;text-transform:uppercase;color:var(--goud)}
+
+  /* platenspeler */
+  .speler{position:relative;width:min(66vw,260px);aspect-ratio:1;margin:22px auto 14px}
+  .yt{position:absolute;inset:20%;overflow:hidden;border-radius:50%}
+  .yt iframe,.yt>div{width:200px;height:200px;border:0}
+  .plaat{position:absolute;inset:0;border-radius:50%;z-index:2;
+    background:radial-gradient(circle,var(--goud) 0 13%,#a8853f 13.5% 14%,var(--donker) 14.5% 29%,#0b0b0b 29.5%),
+      repeating-radial-gradient(circle,#161616 0 1.5px,#0a0a0a 1.5px 3px);
+    box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 0 1px var(--lijn)}
+  .plaat::after{content:"";position:absolute;inset:0;border-radius:50%;
+    background:conic-gradient(from 30deg,transparent 0 10%,rgba(255,255,255,.09) 14%,transparent 20% 60%,rgba(255,255,255,.06) 64%,transparent 70%)}
+  .plaat .gat{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--donker)}
+  .plaat .label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-style:italic;
+    color:var(--goud-licht);font-weight:600;font-size:min(5.4vw,20px);transform:translateY(-28%)}
+  .draait .plaat{animation:draai 2.6s linear infinite}
+  @keyframes draai{to{transform:rotate(360deg)}}
+  svg.ring{position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);z-index:3;transform:rotate(-90deg);pointer-events:none}
+  svg.ring circle{fill:none;stroke-width:1.6;stroke-linecap:round}
+  .noten{position:absolute;inset:0;z-index:4;pointer-events:none}
+  .noot{position:absolute;left:50%;top:40%;font-family:var(--serif);font-size:24px;color:var(--goud);opacity:0;animation:noot 2.6s ease-out forwards}
+  @keyframes noot{0%{opacity:0;transform:translate(0,0) scale(.7)}20%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),-150px) scale(1.1) rotate(var(--r))}}
+
+  .knoppen{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+  button,.knop{font-family:var(--sans);font-weight:600;font-size:12px;letter-spacing:.16em;text-transform:uppercase;border:1px solid var(--goud);
+    border-radius:2px;padding:13px 22px;cursor:pointer;color:var(--donker);background:var(--goud);text-decoration:none;transition:background .2s,color .2s,opacity .2s}
+  button:hover{background:var(--goud-licht)}
+  button:active{opacity:.8}
+  button.groot{font-size:13px;padding:17px 44px}
+  button.licht{background:transparent;color:var(--creme);border-color:var(--lijn)}
+  button.licht:hover{border-color:var(--goud);color:var(--goud-licht)}
+  button:disabled{opacity:.35;cursor:default}
+  button:disabled:hover{background:transparent}
+  .verborgen{display:none!important}
+  button{min-height:44px;touch-action:manipulation}
+  #knoppenSpel{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #knoppenSpel #btnWillekeurig{grid-column:1 / -1}
+  .nieuwe-speler{display:flex;gap:10px;align-items:flex-end;margin-top:14px}
+  .nieuwe-speler input{flex:1}
+  .nieuwe-speler button{flex:none}
+
+  .antwoord{text-align:center;margin-top:20px;padding:22px 18px;background:var(--creme);color:var(--donker);border-radius:2px;
+    box-shadow:inset 0 0 0 5px var(--creme),inset 0 0 0 6px var(--goud);animation:verschijn .6s ease-out}
+  .antwoord .jaar{font-family:var(--serif);font-size:62px;font-weight:600;line-height:1;color:var(--wijn)}
+  .antwoord .titel{font-family:var(--serif);font-style:italic;font-weight:600;font-size:23px;margin-top:8px;line-height:1.2}
+  .antwoord .comp{font-size:11px;letter-spacing:.24em;text-transform:uppercase;margin-top:8px;color:#5b6b63}
+  @keyframes verschijn{from{opacity:0;transform:translateY(8px)}}
+
+  .melding{text-align:center;font-family:var(--serif);font-style:italic;font-size:17px;color:var(--goud-licht);margin-top:12px;min-height:1.3em}
+
+  /* tijdlijn */
+  h2{font-family:var(--serif);font-weight:600;color:var(--creme);margin:0 0 16px;font-size:30px;text-align:center}
+  h2::after{content:"";display:block;width:40px;height:1px;background:var(--goud);margin:8px auto 0}
+  .spelers{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+  .speler-tab{padding:9px 16px;font-size:11px}
+  .tokens{font-size:12px;letter-spacing:.08em;color:var(--goud-licht);margin:0 0 14px;text-align:center}
+  .tijdlijn{display:flex;flex-direction:column;gap:6px}
+  .tl-kaart{display:flex;align-items:center;gap:14px;background:var(--creme);color:var(--donker);border-radius:2px;padding:10px 14px}
+  .tl-kaart .j{font-family:var(--serif);font-weight:600;font-size:28px;min-width:64px;color:var(--wijn)}
+  .tl-kaart .t{font-size:13px;line-height:1.3;color:#4a5a52}
+  .tl-kaart .t b{display:block;font-family:var(--serif);font-style:italic;font-size:17px;font-weight:600;color:var(--donker)}
+  .tl-kaart.nieuw{animation:verschijn .6s ease-out;box-shadow:0 0 0 2px var(--goud)}
+  .slot{border:1px dashed var(--lijn);border-radius:2px;padding:12px 9px;text-align:center;color:var(--goud-licht);font-size:12px;letter-spacing:.08em;cursor:pointer}
+  .slot:hover,.slot:focus{border-color:var(--goud);background:rgba(200,164,93,.08);outline:none}
+  .slot.gekozen{background:var(--goud);color:var(--donker);border-style:solid;border-color:var(--goud)}
+  .leeg{font-family:var(--serif);font-style:italic;font-size:17px;opacity:.8;text-align:center;padding:6px}
+  label{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;margin:16px 0 4px;color:var(--goud)}
+  input[type=text]{width:100%;font:inherit;font-family:var(--serif);font-size:20px;padding:8px 2px;border:0;border-bottom:1px solid var(--lijn);
+    background:transparent;color:var(--creme);border-radius:0}
+  input[type=text]:focus{outline:none;border-bottom-color:var(--goud)}
+  input::placeholder{color:rgba(244,238,226,.35);font-style:italic}
+  .uitslag{margin-top:16px;padding:16px;border-radius:2px;text-align:center;font-family:var(--serif);font-size:20px;font-weight:600}
+  .uitslag.goed{background:rgba(60,122,90,.22);border:1px solid var(--groen)} .uitslag.fout{background:rgba(155,44,53,.22);border:1px solid var(--fout)}
+  .uitslag ul{list-style:none;padding:0;margin:10px 0 0;font-family:var(--sans);font-size:13px;font-weight:400;text-align:left}
+  .uitslag li{padding:2px 0}
+  .klein{font-size:13px;opacity:.85}
+  #plaatsInfo{text-align:center;font-family:var(--serif);font-style:italic;font-size:17px;margin-bottom:10px;opacity:1}
+  details{margin-top:18px;border-top:1px solid var(--lijn);padding-top:12px}
+  summary{cursor:pointer;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--goud)}
+  footer{text-align:center;font-size:11px;letter-spacing:.06em;opacity:.6;margin-top:26px}
+  footer a{color:var(--goud-licht)}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<main>
+  <header>
+    <div class="ornament"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 L13.6 10.4 23 12 13.6 13.6 12 23 10.4 13.6 1 12 10.4 10.4Z" fill="currentColor"/></svg></div>
+    <div class="eyebrow">Kerstmis 2026</div>
+    <h1>Klassieke Hitster</h1>
+    <p class="sub">Een muzikale reis door de eeuwen</p>
+  </header>
+
+  <!-- SPELER -->
+  <section class="kaart" id="spelerKaart">
+    <div class="kaartnr" id="kaartNr">Scan een kaartje</div>
+    <div class="speler" id="speler">
+      <div class="yt"><div id="ytPlayer"></div></div>
+      <div class="plaat"><span class="label" id="plaatLabel">♪</span><span class="gat"></span></div>
+      <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" stroke="rgba(200,164,93,.18)"/>
+        <circle id="voortgang" cx="50" cy="50" r="46" stroke="#c8a45d" stroke-dasharray="289" stroke-dashoffset="289"/></svg>
+      <div class="noten" id="noten"></div>
+    </div>
+    <div class="knoppen" id="knoppenStart">
+      <button class="groot" id="btnPlay" disabled>Speel af</button>
+    </div>
+    <div class="knoppen" id="knoppenSpel">
+      <button class="licht" id="btnOpnieuw" disabled>Opnieuw</button>
+      <button class="licht" id="btnOnthul" disabled>Onthul</button>
+      <button class="licht" id="btnWillekeurig">Trek een kaart</button>
+    </div>
+    <div class="melding" id="melding"></div>
+    <div id="antwoord"></div>
+  </section>
+
+  <!-- TIJDLIJN -->
+  <section class="kaart" id="tijdlijnKaart">
+    <h2>Tijdlijn</h2>
+    <div class="spelers" id="spelers"></div>
+    <div class="tokens" id="tokens"></div>
+    <div id="plaatsInfo" class="klein"></div>
+    <div class="tijdlijn" id="tijdlijn"></div>
+    <div id="raadVelden" class="verborgen">
+      <label for="raadTitel">Titel (optioneel)</label>
+      <input type="text" id="raadTitel" autocomplete="off" placeholder="Bijv. Für Elise">
+      <label for="raadComp">Componist (optioneel)</label>
+      <input type="text" id="raadComp" autocomplete="off" placeholder="Bijv. Beethoven">
+      <div class="knoppen"><button id="btnControleer" disabled>Controleer</button></div>
+    </div>
+    <div id="uitslag"></div>
+    <form class="nieuwe-speler" id="formSpeler" autocomplete="off">
+      <input type="text" id="naamSpeler" maxlength="20" placeholder="Naam nieuwe speler" aria-label="Naam nieuwe speler" enterkeyhint="done">
+      <button class="licht" type="submit">Toevoegen</button>
+    </form>
+    <details>
+      <summary>Spelregels</summary>
+      <p class="klein">Scan een kaartje (of trek een digitale kaart) en luister. De speler die aan de beurt is kiest waar het stuk in zijn of haar tijdlijn hoort:
+      ervoor, ertussen of erna. Optioneel raad je ook titel en componist. Ligt het jaar goed? Dan blijft de kaart liggen.
+      Titel én componist goed? Dan verdien je een ster ✦ – inleveren voor een extra kans of een kaart overslaan.
+      Wie het eerst 10 kaarten op de tijdlijn heeft, wint. Iedere speler begint met één willekeurige startkaart.</p>
+    </details>
+    <div class="knoppen">
+      <button class="licht" id="btnReset">Nieuw spel</button>
+    </div>
+  </section>
+
+  <footer>Fragmenten via YouTube: <a href="https://www.youtube.com/watch?v=jPPt6aa8O_Y" target="_blank" rel="noopener">Piano Music Bros.</a> &amp;
+    <a href="https://www.youtube.com/watch?v=QJ2ZM-3YTg0" target="_blank" rel="noopener">Isiajno</a> &amp;
+    <a href="https://www.youtube.com/@ClassicalPower" target="_blank" rel="noopener">Classical Power</a> · <a href="kaartjes.html">Kaartjes printen</a></footer>
+</main>
+
+<script src="songs.js"></script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const OPSLAG = "klassieke-hitster-v1";
+const DOEL = 10;
+
+/* ---------- toestand ---------- */
+let staat = laad() || { spelers: [], actief: 0, gespeeld: [] };
+function laad(){ try { return JSON.parse(localStorage.getItem(OPSLAG)); } catch { return null; } }
+function bewaar(){ localStorage.setItem(OPSLAG, JSON.stringify(staat)); }
+const songById = (id) => SONGS.find(s => s.id === id);
+
+let huidig = null;        // huidig nummer
+let gekozenSlot = null;   // index van gekozen plek in de tijdlijn
+let gecontroleerd = false;
+
+/* ---------- kaart bepalen uit URL ---------- */
+function kaartUitUrl(){
+  const p = new URLSearchParams(location.search);
+  const k = p.get("k") || location.hash.replace("#", "");
+  const id = parseInt(k, 10);
+  return songById(id) || null;
+}
+
+/* ---------- YouTube ---------- */
+let yt = null, ytKlaar = false, timer = null, wilSpelen = false;
+const tag = document.createElement("script");
+tag.src = "https://www.youtube.com/iframe_api";
+document.head.appendChild(tag);
+
+window.onYouTubeIframeAPIReady = () => {
+  yt = new YT.Player("ytPlayer", {
+    width: 200, height: 200,
+    playerVars: { controls: 0, disablekb: 1, playsinline: 1, rel: 0, fs: 0, iv_load_policy: 3, modestbranding: 1 },
+    events: {
+      onReady: () => { ytKlaar = true; if (huidig) laadNummer(huidig, true); },
+      onStateChange: (e) => {
+        if (e.data === YT.PlayerState.PLAYING) { $("speler").classList.add("draait"); $("melding").textContent = "Luister goed…"; startTimer(); }
+        if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) $("speler").classList.remove("draait");
+      },
+      onError: () => { $("melding").textContent = "Dit fragment kon niet geladen worden."; }
+    }
+  });
+};
+
+function fragmentEind(s){ return Math.min(s.end, s.start + MAX_FRAGMENT); }
+
+function laadNummer(s, autoplay){
+  if (!ytKlaar) return;
+  yt.cueVideoById({ videoId: s.video, startSeconds: s.start, endSeconds: fragmentEind(s) });
+  $("btnPlay").disabled = false;
+  if (autoplay) {
+    // Probeer automatisch af te spelen; telefoons blokkeren dit vaak tot je tikt.
+    yt.playVideo();
+    setTimeout(() => {
+      if (yt.getPlayerState() !== YT.PlayerState.PLAYING) $("melding").textContent = "Tik op ‘Speel af’ om te beginnen";
+    }, 1200);
+  }
+}
+
+function speel(){
+  if (!huidig || !ytKlaar) return;
+  yt.unMute();
+  yt.seekTo(huidig.start, true);
+  yt.playVideo();
+  $("btnOpnieuw").disabled = false;
+  $("btnOnthul").disabled = false;
+  $("knoppenStart").classList.add("verborgen");
+  strooiNoten();
+}
+
+function startTimer(){
+  clearInterval(timer);
+  const ring = $("voortgang"), omtrek = 289;
+  timer = setInterval(() => {
+    if (!huidig || !yt.getCurrentTime) return;
+    const eind = fragmentEind(huidig), duur = eind - huidig.start;
+    const pos = yt.getCurrentTime() - huidig.start;
+    ring.setAttribute("stroke-dashoffset", omtrek * (1 - Math.min(1, Math.max(0, pos / duur))));
+    if (yt.getCurrentTime() >= eind - 0.15) {
+      yt.pauseVideo(); clearInterval(timer);
+      $("speler").classList.remove("draait");
+      $("melding").textContent = "Waar hoort dit stuk in de tijdlijn?";
+    }
+  }, 200);
+}
+
+/* ---------- kaart tonen ---------- */
+function toonKaart(s, autoplay){
+  huidig = s; gekozenSlot = null; gecontroleerd = false;
+  $("kaartNr").textContent = "Kaart nr. " + s.id;
+  $("plaatLabel").textContent = "#" + s.id;
+  $("antwoord").innerHTML = "";
+  $("uitslag").innerHTML = "";
+  $("raadTitel").value = ""; $("raadComp").value = "";
+  $("voortgang").setAttribute("stroke-dashoffset", 289);
+  $("knoppenStart").classList.remove("verborgen");
+  $("btnOpnieuw").disabled = true; $("btnOnthul").disabled = true;
+  $("melding").textContent = staat.gespeeld.includes(s.id) ? "Deze kaart is dit spel al eerder gespeeld." : "";
+  laadNummer(s, autoplay);
+  tekenTijdlijn();
+}
+
+function onthul(){
+  if (!huidig) return;
+  const a = $("antwoord");
+  a.innerHTML = "";
+  const box = el("div", "antwoord");
+  box.append(el("div", "jaar", (huidig.ca ? "ca. " : "") + huidig.year), el("div", "titel", huidig.title), el("div", "comp", huidig.composer));
+  a.append(box);
+  confetti(60);
+  zachtNaar(a);
+}
+
+function zachtNaar(e){ setTimeout(() => e.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60); }
+function el(tag, cls, tekst){ const e = document.createElement(tag); if (cls) e.className = cls; if (tekst != null) e.textContent = tekst; return e; }
+
+/* ---------- willekeurige kaart ---------- */
+function trekKaart(){
+  const inGebruik = new Set(staat.gespeeld);
+  staat.spelers.forEach(p => p.kaarten.forEach(id => inGebruik.add(id)));
+  const vrij = SONGS.filter(s => !inGebruik.has(s.id));
+  const pool = vrij.length ? vrij : SONGS;
+  const s = pool[Math.floor(Math.random() * pool.length)];
+  history.replaceState(null, "", "?k=" + s.id);
+  toonKaart(s, false);
+  speel(); // dit is een tik, dus afspelen mag
+}
+
+/* ---------- spelers & tijdlijn ---------- */
+function startkaart(){
+  const bezet = new Set(staat.gespeeld);
+  staat.spelers.forEach(p => p.kaarten.forEach(id => bezet.add(id)));
+  const vrij = SONGS.filter(s => !bezet.has(s.id));
+  return vrij[Math.floor(Math.random() * vrij.length)].id;
+}
+
+function spelerErbij(){
+  const veld = $("naamSpeler");
+  const naam = veld.value.trim().slice(0, 20);
+  if (!naam) { veld.focus(); return; }
+  veld.value = ""; veld.blur();
+  staat.spelers.push({ naam, kaarten: [startkaart()], tokens: 2 });
+  staat.actief = staat.spelers.length - 1;
+  bewaar(); tekenTijdlijn();
+}
+
+function tekenTijdlijn(){
+  const sp = $("spelers"); sp.innerHTML = "";
+  staat.spelers.forEach((p, i) => {
+    const b = el("button", "speler-tab" + (i === staat.actief ? " actief" : " licht"), `${p.naam} (${p.kaarten.length})`);
+    b.onclick = () => { staat.actief = i; gekozenSlot = null; bewaar(); tekenTijdlijn(); };
+    sp.append(b);
+  });
+
+  const tl = $("tijdlijn"); tl.innerHTML = "";
+  const speler = staat.spelers[staat.actief];
+  $("tokens").textContent = speler ? `✦ Sterren: ${speler.tokens}   ·   Doel: ${DOEL} kaarten` : "";
+  if (!speler) { tl.append(el("div", "leeg", "Voeg hieronder spelers toe. Iedereen krijgt een startkaart.")); $("raadVelden").classList.add("verborgen"); return; }
+
+  const kaarten = speler.kaarten.map(songById).sort((a, b) => a.year - b.year);
+  const magPlaatsen = huidig && !gecontroleerd && !speler.kaarten.includes(huidig.id);
+  $("plaatsInfo").textContent = magPlaatsen ? `${speler.naam}, kies waar kaart #${huidig.id} hoort:` : "";
+
+  const slot = (i) => {
+    if (!magPlaatsen) return;
+    const voor = kaarten[i - 1], na = kaarten[i];
+    const tekst = !voor && !na ? "Hier leggen" : !voor ? `Vóór ${na.year}` : !na ? `Na ${voor.year}` : `Tussen ${voor.year} en ${na.year}`;
+    const s = el("div", "slot" + (gekozenSlot === i ? " gekozen" : ""), tekst);
+    s.tabIndex = 0;
+    s.onclick = s.onkeydown = (e) => { if (e.type === "keydown" && e.key !== "Enter") return; gekozenSlot = i; tekenTijdlijn(); zachtNaar($("btnControleer")); };
+    tl.append(s);
+  };
+
+  kaarten.forEach((k, i) => {
+    slot(i);
+    const kaart = el("div", "tl-kaart" + (gecontroleerd && huidig && k.id === huidig.id ? " nieuw" : ""));
+    const t = el("div", "t"); t.append(el("b", null, k.title), document.createTextNode(k.composer));
+    kaart.append(el("div", "j", k.year), t);
+    tl.append(kaart);
+  });
+  slot(kaarten.length);
+
+  $("raadVelden").classList.toggle("verborgen", !magPlaatsen);
+  $("btnControleer").disabled = gekozenSlot === null;
+}
+
+/* ---------- controleren ---------- */
+function norm(s){ return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim(); }
+function lev(a, b){
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function lijkt(a, b){ if (!a || !b) return false; const m = Math.max(a.length, b.length); return 1 - lev(a, b) / m >= 0.7; }
+const ALIAS = { tsjaikovski: ["tchaikovsky","tschaikowsky","tsjaikovsky","tchaikovski"], rachmaninov: ["rachmaninoff","rachmaninow"],
+  "rimski korsakov": ["rimsky korsakov","korsakov","rimsky"], dvorak: ["dvorak"], handel: ["haendel","handel","händel"],
+  chatsjatoerjan: ["khachaturian","chatschaturjan","khatchaturian"], sjostakovitsj: ["shostakovich","schostakowitsch","sjostakovitch"],
+  prokofjev: ["prokofiev","prokofieff","prokofjew"], moessorgski: ["mussorgsky","moussorgsky","moessorgsky"], giazotto: ["albinoni"] };
+
+function componistGoed(gok, comp){
+  const g = norm(gok); if (!g) return false;
+  const woorden = norm(comp).split(" ");
+  const achternaam = norm(comp).includes("rimski") ? "rimski korsakov" : woorden.filter(w => !/^(ii|van|de)$/.test(w)).pop();
+  if (g.includes(achternaam) || lijkt(g, achternaam) || g.split(" ").some(w => lijkt(w, achternaam))) return true;
+  return (ALIAS[achternaam] || []).some(a => g.includes(a) || lijkt(g, a));
+}
+function titelGoed(gok, titel){
+  const g = norm(gok); if (g.length < 3) return false;
+  const delen = [titel, ...(titel.match(/\(([^)]+)\)/g) || []).map(x => x.slice(1, -1)), titel.replace(/\(.*?\)/g, "")]
+    .map(norm).flatMap(t => [t, ...t.split(/ (?:nr|op) /)]);
+  return delen.some(t => t && (lijkt(g, t) || (g.length >= 5 && t.includes(g)) || (t.length >= 5 && g.includes(t))));
+}
+
+function controleer(){
+  const speler = staat.spelers[staat.actief];
+  if (!huidig || !speler || gekozenSlot === null || gecontroleerd || speler.kaarten.includes(huidig.id)) return;
+  const kaarten = speler.kaarten.map(songById).sort((a, b) => a.year - b.year);
+  const voor = kaarten[gekozenSlot - 1], na = kaarten[gekozenSlot];
+  const jaarGoed = (!voor || voor.year <= huidig.year) && (!na || huidig.year <= na.year);
+  const tGoed = titelGoed($("raadTitel").value, huidig.title);
+  const cGoed = componistGoed($("raadComp").value, huidig.composer);
+
+  gecontroleerd = true;
+  if (!staat.gespeeld.includes(huidig.id)) staat.gespeeld.push(huidig.id);
+  if (jaarGoed) speler.kaarten.push(huidig.id);
+  if (tGoed && cGoed) speler.tokens++;
+  bewaar();
+
+  onthul();
+  const u = $("uitslag"); u.innerHTML = "";
+  const box = el("div", "uitslag " + (jaarGoed ? "goed" : "fout"), jaarGoed ? "Goed geplaatst — de kaart blijft liggen." : "Helaas, verkeerde plek — de kaart gaat terug.");
+  const ul = el("ul");
+  if ($("raadTitel").value.trim()) ul.append(el("li", null, (tGoed ? "✓" : "✗") + " Titel: " + $("raadTitel").value.trim()));
+  if ($("raadComp").value.trim()) ul.append(el("li", null, (cGoed ? "✓" : "✗") + " Componist: " + $("raadComp").value.trim()));
+  if (tGoed && cGoed) ul.append(el("li", null, "✦ Titel én componist goed: +1 ster"));
+  if (ul.children.length) box.append(ul);
+  // Handmatig corrigeren, want spelling is soms creatief
+  if (!(tGoed && cGoed) && ($("raadTitel").value.trim() || $("raadComp").value.trim())) {
+    const k = el("button", "licht", "Toch goed geraden? +1 ster");
+    k.style.marginTop = "10px";
+    k.onclick = () => { speler.tokens++; bewaar(); k.remove(); tekenTijdlijn(); };
+    box.append(el("br"), k);
+  }
+  u.append(box);
+  zachtNaar(u);
+  if (jaarGoed) confetti(speler.kaarten.length >= DOEL ? 400 : 120);
+  if (speler.kaarten.length >= DOEL) u.append(el("div", "uitslag goed", `${speler.naam} heeft ${DOEL} kaarten en wint. Zalig kerstfeest!`));
+  tekenTijdlijn();
+}
+
+/* ---------- feestelijke effecten ---------- */
+function strooiNoten(){
+  const n = $("noten"); const tekens = ["♪","♫","♬","♩"];
+  for (let i = 0; i < 6; i++) setTimeout(() => {
+    const s = el("span", "noot", tekens[i % 4]);
+    s.style.setProperty("--dx", (Math.random() * 240 - 120) + "px");
+    s.style.setProperty("--r", (Math.random() * 60 - 30) + "deg");
+    n.append(s); setTimeout(() => s.remove(), 2500);
+  }, i * 260);
+}
+
+const cv = $("confetti"), cx = cv.getContext("2d"); let deeltjes = [], sneeuw = [];
+const rustig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function maatCanvas(){
+  cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio;
+  const n = rustig ? 0 : Math.round(innerWidth / 22);
+  sneeuw = Array.from({ length: n }, () => ({ x: Math.random() * cv.width, y: Math.random() * cv.height,
+    r: (.6 + Math.random() * 1.6) * devicePixelRatio, vy: (.2 + Math.random() * .5) * devicePixelRatio, f: Math.random() * 6, o: .15 + Math.random() * .35 }));
+}
+addEventListener("resize", maatCanvas); maatCanvas();
+function confetti(aantal){
+  if (rustig) return;
+  const kleuren = ["#c8a45d","#e6cf9a","#f4eee2","#a8853f"];
+  for (let i = 0; i < aantal * .6; i++) deeltjes.push({
+    x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .4, vx: (Math.random() - .5) * 1.2, vy: 1.2 + Math.random() * 2,
+    r: (5 + Math.random() * 5) * devicePixelRatio, a: Math.random() * 6, va: (Math.random() - .5) * .12, kleur: kleuren[i % kleuren.length]
+  });
+}
+function stap(){
+  cx.clearRect(0, 0, cv.width, cv.height);
+  for (const f of sneeuw) {
+    f.y += f.vy; f.f += .008; f.x += Math.sin(f.f) * .3;
+    if (f.y > cv.height + 5) { f.y = -5; f.x = Math.random() * cv.width; }
+    cx.fillStyle = `rgba(244,238,226,${f.o})`; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 7); cx.fill();
+  }
+  deeltjes = deeltjes.filter(d => d.y < cv.height + 30);
+  for (const d of deeltjes) {
+    d.x += d.vx; d.y += d.vy; d.a += d.va;
+    cx.save(); cx.translate(d.x, d.y); cx.rotate(d.a);
+    cx.fillStyle = d.kleur; cx.fillRect(-d.r / 2, -d.r / 10, d.r, d.r / 5);
+    cx.restore();
+  }
+  requestAnimationFrame(stap);
+}
+requestAnimationFrame(stap);
+
+/* ---------- koppelen ---------- */
+$("btnPlay").onclick = speel;
+$("btnOpnieuw").onclick = () => { speel(); };
+$("btnOnthul").onclick = onthul;
+$("btnWillekeurig").onclick = trekKaart;
+$("formSpeler").onsubmit = (e) => { e.preventDefault(); spelerErbij(); };
+$("btnControleer").onclick = controleer;
+$("btnReset").onclick = () => { if (confirm("Nieuw spel beginnen? Alle tijdlijnen worden gewist.")) { staat = { spelers: [], actief: 0, gespeeld: [] }; bewaar(); tekenTijdlijn(); } };
+addEventListener("hashchange", () => { const s = kaartUitUrl(); if (s) toonKaart(s, true); });
+
+const start = kaartUitUrl();
+if (start) { toonKaart(start, true); confetti(80); }
+else { $("melding").textContent = "Scan een QR-code met je camera, of trek hieronder een digitale kaart."; tekenTijdlijn(); }
+</script>
+</body>
+</html>

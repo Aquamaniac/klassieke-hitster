@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klassieke Hitster – kaartjes printen</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"
+        integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
+<script src="songs.js"></script>
+<style>
+  :root{--k:6.4cm;--goud:#c8a45d;--goud-licht:#e6cf9a;--creme:#f6f1e6;--donker:#10261e;--wijn:#7d1d2c;
+    --serif:"Cormorant Garamond",Georgia,serif;--sans:Inter,system-ui,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--sans);background:#e9e6df;color:#222;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .paneel{max-width:900px;margin:20px auto;background:#fff;border-radius:4px;padding:22px 26px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+  .paneel h1{font-family:var(--serif);font-weight:600;font-size:32px;color:var(--donker);margin:0 0 6px}
+  .paneel label{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#7a6a45;display:block;margin-top:12px}
+  .paneel input[type=text]{width:100%;padding:9px 12px;font:inherit;border:1px solid #d8d2c4;border-radius:2px}
+  .paneel button{font-family:var(--sans);font-weight:600;font-size:12px;letter-spacing:.16em;text-transform:uppercase;padding:12px 22px;border:0;border-radius:2px;
+    background:var(--donker);color:var(--goud-licht);cursor:pointer;margin-top:12px}
+  .paneel .tip{font-size:14px;color:#555}
+  .waarschuwing{background:#fbf5e6;border-left:3px solid var(--goud);padding:8px 12px;font-size:14px;margin-top:10px}
+
+  .pagina{width:21cm;height:29.7cm;margin:20px auto;background:#fff;display:grid;
+    grid-template-columns:repeat(3,var(--k));grid-auto-rows:var(--k);justify-content:center;align-content:center;box-shadow:0 2px 12px rgba(0,0,0,.12);page-break-after:always;break-after:page}
+  .vak{position:relative;width:var(--k);height:var(--k);outline:1px dashed #c9c4b8;outline-offset:-0.5px;overflow:hidden}
+  /* dubbele gouden lijst op elk kaartje */
+  .voor::before,.achter::before{content:"";position:absolute;inset:.22cm;border:.5pt solid var(--goud);pointer-events:none}
+  .voor::after,.achter::after{content:"";position:absolute;inset:.3cm;border:.3pt solid rgba(200,164,93,.45);pointer-events:none}
+
+  /* voorkant */
+  .voor{background:radial-gradient(ellipse at 50% 0%,#1d4a3a,#0f2a22 60%,#0a1f19);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--creme)}
+  .voor .orn{color:var(--goud);font-size:8pt;letter-spacing:.3em;margin-bottom:.12cm}
+  .voor .qr{background:var(--creme);padding:.16cm;width:3.75cm;height:3.75cm;box-shadow:0 0 0 .5pt var(--goud)}
+  .voor .qr svg{width:100%;height:100%;display:block}
+  .voor .naam{font-family:var(--serif);font-weight:600;font-size:12.5pt;margin-top:.16cm;letter-spacing:.02em}
+  .voor .nr{position:absolute;bottom:.42cm;right:.5cm;font-size:6pt;letter-spacing:.1em;color:var(--goud);opacity:.8}
+
+  /* achterkant */
+  .achter{background:var(--creme);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:.6cm;color:var(--donker)}
+  .achter .comp{font-size:6.8pt;font-weight:600;letter-spacing:.2em;text-transform:uppercase;line-height:1.35;color:#3d4c45}
+  .achter .jaar{font-family:var(--serif);font-weight:600;font-size:38pt;line-height:1;margin:.12cm 0 .1cm;color:var(--wijn)}
+  .achter .ca{font-family:var(--serif);font-style:italic;font-size:10pt;display:block;margin-bottom:-.05cm;color:#7a6a45}
+  .achter .titel{font-family:var(--serif);font-style:italic;font-weight:500;font-size:11pt;line-height:1.15}
+  .achter .tijdperk{position:absolute;top:.48cm;left:0;right:0;font-size:5.6pt;letter-spacing:.3em;text-transform:uppercase;color:var(--tp)}
+  .achter .tijdperk::before,.achter .tijdperk::after{content:"";display:inline-block;width:.45cm;height:.5pt;background:var(--tp);vertical-align:middle;margin:0 .15cm}
+  .achter .nr{position:absolute;bottom:.42cm;left:.5cm;font-size:6pt;color:#9a8a63}
+  .barok{--tp:#9a7a2e} .klassiek{--tp:#3e6a86} .romantiek{--tp:#7d1d2c} .modern{--tp:#2f6b4d}
+
+  @page{size:A4;margin:0}
+  @media print{
+    body{background:#fff}
+    .paneel{display:none}
+    .pagina{margin:0;box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<div class="paneel">
+  <h1>Kaartjes printen</h1>
+  <label for="basis">Adres van de speelpagina (hier verwijzen de QR-codes naar)</label>
+  <input type="text" id="basis">
+  <div id="waarschuwing" class="waarschuwing" hidden></div>
+  <p class="tip">
+    <b>Printen:</b> A4, dubbelzijdig, <i>omslaan via lange zijde</i>, schaal 100% (niet ‘passend maken’), achtergrondafbeeldingen aan.
+    Elke voorkant-pagina wordt gevolgd door de bijbehorende achterkant (gespiegeld, zodat ze precies op elkaar vallen). Knip langs de stippellijnen.
+    Tip: druk eerst één vel af om de uitlijning te controleren.
+  </p>
+  <button onclick="window.print()">Afdrukken</button>
+</div>
+<div id="paginas"></div>
+
+<script>
+"use strict";
+const PER_PAGINA = 12, KOLOMMEN = 3;
+
+function standaardBasis(){
+  const u = new URL("index.html", location.href);
+  return u.href;
+}
+const invoer = document.getElementById("basis");
+invoer.value = localStorage.getItem("hitster-basis") || standaardBasis();
+invoer.addEventListener("change", () => { localStorage.setItem("hitster-basis", invoer.value.trim()); bouw(); });
+
+function tijdperk(j){ return j < 1750 ? ["barok","Barok"] : j < 1820 ? ["klassiek","Klassiek"] : j < 1900 ? ["romantiek","Romantiek"] : ["modern","20e eeuw"]; }
+function el(tag, cls, tekst){ const e = document.createElement(tag); if (cls) e.className = cls; if (tekst != null) e.textContent = tekst; return e; }
+
+function qrSvg(tekst){
+  const q = qrcode(0, "M"); q.addData(tekst); q.make();
+  // createSvgTag levert alleen eigen gegenereerde SVG-opmaak op (geen gebruikersinvoer als HTML)
+  const tmp = document.createElement("div");
+  tmp.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  return tmp.firstChild;
+}
+
+function bouw(){
+  const basis = invoer.value.trim();
+  const w = document.getElementById("waarschuwing");
+  let ok = true;
+  try { const u = new URL(basis); ok = /^https?:$/.test(u.protocol) && !["localhost","127.0.0.1"].includes(u.hostname); } catch { ok = false; }
+  w.hidden = ok;
+  w.textContent = "⚠️ Dit adres werkt niet vanaf een telefoon. Zet de map eerst online (bijv. Netlify Drop of GitHub Pages) en open deze pagina vanaf dat adres – of vul hier het online adres van index.html in.";
+
+  const doel = document.getElementById("paginas"); doel.innerHTML = "";
+  for (let p = 0; p < SONGS.length; p += PER_PAGINA) {
+    const groep = SONGS.slice(p, p + PER_PAGINA);
+    const voor = el("div", "pagina"), achter = el("div", "pagina");
+
+    groep.forEach(s => {
+      const v = el("div", "vak voor");
+      const url = basis + (basis.includes("?") ? "&" : "?") + "k=" + s.id;
+      const qr = el("div", "qr"); qr.append(qrSvg(url));
+      v.append(el("div", "orn", "✦"), qr, el("div", "naam", "Klassieke Hitster"), el("div", "nr", "Nº " + s.id));
+      voor.append(v);
+    });
+
+    // Achterkanten: per rij gespiegeld (lange-zijde omslaan)
+    const rijen = Math.ceil(groep.length / KOLOMMEN);
+    for (let r = 0; r < rijen; r++) {
+      for (let c = KOLOMMEN - 1; c >= 0; c--) {
+        const s = groep[r * KOLOMMEN + c];
+        if (!s) { achter.append(el("div", "vak")); continue; }
+        const [cls, naam] = tijdperk(s.year);
+        const a = el("div", "vak achter " + cls);
+        const jaar = el("div", "jaar");
+        if (s.ca) jaar.append(el("span", "ca", "circa"));
+        jaar.append(document.createTextNode(s.year));
+        a.append(el("div", "tijdperk", naam), el("div", "comp", s.composer), jaar, el("div", "titel", s.title), el("div", "nr", "Nº " + s.id));
+        achter.append(a);
+      }
+    }
+    doel.append(voor, achter);
+  }
+}
+bouw();
+</script>
+</body>
+</html>
