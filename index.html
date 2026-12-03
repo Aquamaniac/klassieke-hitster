@@ -273,9 +273,17 @@ function laadNummer(s, autoplay){
 function speel(){
   if (!huidig || !ytKlaar) return;
   $("melding").textContent = "";
+  clearTimeout(tikTimer);
   yt.unMute();
-  yt.seekTo(huidig.start, true);
-  yt.playVideo();
+  const data = yt.getVideoData ? yt.getVideoData() : null;
+  const staatNu = yt.getPlayerState();
+  if (data && data.video_id === huidig.video && staatNu !== YT.PlayerState.UNSTARTED && staatNu !== YT.PlayerState.BUFFERING) {
+    yt.seekTo(huidig.start, true);
+    yt.playVideo();
+  } else {
+    // Ander of nog ladend fragment: in één keer laden én afspelen
+    yt.loadVideoById({ videoId: huidig.video, startSeconds: huidig.start, endSeconds: fragmentEind(huidig) });
+  }
   $("btnOpnieuw").disabled = false;
   $("btnOnthul").disabled = false;
   $("knoppenStart").classList.add("verborgen");
@@ -299,7 +307,7 @@ function startTimer(){
 }
 
 /* ---------- kaart tonen ---------- */
-function toonKaart(s, autoplay){
+function toonKaart(s, autoplay, klaarzetten = true){
   huidig = s; gekozenSlot = null; gecontroleerd = false;
   $("kaartNr").textContent = "Kaart nr. " + s.id;
   $("plaatLabel").textContent = "#" + s.id;
@@ -310,7 +318,7 @@ function toonKaart(s, autoplay){
   $("knoppenStart").classList.remove("verborgen");
   $("btnOpnieuw").disabled = true; $("btnOnthul").disabled = true;
   $("melding").textContent = staat.gespeeld.includes(s.id) ? "Deze kaart is dit spel al eerder gespeeld." : "";
-  laadNummer(s, autoplay);
+  if (klaarzetten) laadNummer(s, autoplay); else $("btnPlay").disabled = !ytKlaar;
   tekenTijdlijn();
 }
 
@@ -336,8 +344,8 @@ function trekKaart(){
   const pool = vrij.length ? vrij : SONGS;
   const s = pool[Math.floor(Math.random() * pool.length)];
   history.replaceState(null, "", "?k=" + s.id);
-  toonKaart(s, false);
-  speel(); // dit is een tik, dus afspelen mag
+  toonKaart(s, false, false);
+  speel(); // dit is een tik, dus afspelen mag; speel() laadt het fragment zelf
 }
 
 /* ---------- spelers & tijdlijn ---------- */
