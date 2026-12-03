@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f2a22">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Klassieke Hitster – Kersteditie</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
@@ -211,22 +212,44 @@ function kaartUitUrl(){
 }
 
 /* ---------- YouTube ---------- */
-let yt = null, ytKlaar = false, timer = null, wilSpelen = false;
+let yt = null, ytKlaar = false, timer = null, tikTimer = null;
 const tag = document.createElement("script");
 tag.src = "https://www.youtube.com/iframe_api";
 document.head.appendChild(tag);
 
+// Eigen iframe, zodat we expliciet een referrer-beleid en origin meegeven.
+// Sommige (in-app) browsers sturen anders geen herkomst mee en dan weigert YouTube (fout 152/153).
+function maakIframe(){
+  const start = kaartUitUrl() || SONGS[0];
+  const params = new URLSearchParams({ enablejsapi: 1, controls: 0, disablekb: 1, playsinline: 1, rel: 0, fs: 0,
+    iv_load_policy: 3, origin: location.origin, widget_referrer: location.origin + location.pathname });
+  const f = document.createElement("iframe");
+  f.id = "ytPlayer"; f.width = 200; f.height = 200; f.title = "Muziekspeler";
+  f.allow = "autoplay; encrypted-media";
+  f.referrerPolicy = "strict-origin-when-cross-origin";
+  f.src = `https://www.youtube.com/embed/${start.video}?${params}`;
+  $("ytPlayer").replaceWith(f);
+  return f;
+}
+const FOUTEN = {
+  2: "ongeldige instelling", 5: "de speler kon de video niet afspelen", 100: "de video bestaat niet meer",
+  101: "de eigenaar staat insluiten niet toe", 150: "de eigenaar staat insluiten niet toe",
+  152: "deze browser stuurt geen herkomst mee – open de pagina in Safari of Chrome", 153: "deze browser stuurt geen herkomst mee – open de pagina in Safari of Chrome"
+};
+
 window.onYouTubeIframeAPIReady = () => {
-  yt = new YT.Player("ytPlayer", {
-    width: 200, height: 200,
-    playerVars: { controls: 0, disablekb: 1, playsinline: 1, rel: 0, fs: 0, iv_load_policy: 3, modestbranding: 1 },
+  yt = new YT.Player(maakIframe(), {
     events: {
       onReady: () => { ytKlaar = true; if (huidig) laadNummer(huidig, true); },
       onStateChange: (e) => {
         if (e.data === YT.PlayerState.PLAYING) { $("speler").classList.add("draait"); $("melding").textContent = "Luister goed…"; startTimer(); }
         if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) $("speler").classList.remove("draait");
       },
-      onError: () => { $("melding").textContent = "Dit fragment kon niet geladen worden."; }
+      onError: (e) => {
+        clearTimeout(tikTimer);
+        $("melding").textContent = `Dit fragment kon niet geladen worden (fout ${e.data}${FOUTEN[e.data] ? ": " + FOUTEN[e.data] : ""}).`;
+        $("knoppenStart").classList.remove("verborgen");
+      }
     }
   });
 };
@@ -240,14 +263,16 @@ function laadNummer(s, autoplay){
   if (autoplay) {
     // Probeer automatisch af te spelen; telefoons blokkeren dit vaak tot je tikt.
     yt.playVideo();
-    setTimeout(() => {
-      if (yt.getPlayerState() !== YT.PlayerState.PLAYING) $("melding").textContent = "Tik op ‘Speel af’ om te beginnen";
+    clearTimeout(tikTimer);
+    tikTimer = setTimeout(() => {
+      if (yt.getPlayerState() !== YT.PlayerState.PLAYING && !$("melding").textContent.startsWith("Dit fragment")) $("melding").textContent = "Tik op ‘Speel af’ om te beginnen";
     }, 1200);
   }
 }
 
 function speel(){
   if (!huidig || !ytKlaar) return;
+  $("melding").textContent = "";
   yt.unMute();
   yt.seekTo(huidig.start, true);
   yt.playVideo();
