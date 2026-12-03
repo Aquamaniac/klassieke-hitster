@@ -39,8 +39,6 @@
 
   /* platenspeler */
   .speler{position:relative;width:min(66vw,260px);aspect-ratio:1;margin:22px auto 14px}
-  .yt{position:absolute;inset:20%;overflow:hidden;border-radius:50%}
-  .yt iframe,.yt>div{width:200px;height:200px;border:0}
   .plaat{position:absolute;inset:0;border-radius:50%;z-index:2;
     background:radial-gradient(circle,var(--goud) 0 13%,#a8853f 13.5% 14%,var(--donker) 14.5% 29%,#0b0b0b 29.5%),
       repeating-radial-gradient(circle,#161616 0 1.5px,#0a0a0a 1.5px 3px);
@@ -132,7 +130,6 @@
   <section class="kaart" id="spelerKaart">
     <div class="kaartnr" id="kaartNr">Scan een kaartje</div>
     <div class="speler" id="speler">
-      <div class="yt"><div id="ytPlayer"></div></div>
       <div class="plaat"><span class="label" id="plaatLabel">♪</span><span class="gat"></span></div>
       <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" stroke="rgba(200,164,93,.18)"/>
         <circle id="voortgang" cx="50" cy="50" r="46" stroke="#c8a45d" stroke-dasharray="289" stroke-dashoffset="289"/></svg>
@@ -181,7 +178,7 @@
     </div>
   </section>
 
-  <footer>Fragmenten via YouTube: <a href="https://www.youtube.com/watch?v=jPPt6aa8O_Y" target="_blank" rel="noopener">Piano Music Bros.</a> &amp;
+  <footer>Opnames uit compilaties van <a href="https://www.youtube.com/watch?v=jPPt6aa8O_Y" target="_blank" rel="noopener">Piano Music Bros.</a>,
     <a href="https://www.youtube.com/watch?v=QJ2ZM-3YTg0" target="_blank" rel="noopener">Isiajno</a> &amp;
     <a href="https://www.youtube.com/@ClassicalPower" target="_blank" rel="noopener">Classical Power</a> · <a href="kaartjes.html">Kaartjes printen</a></footer>
 </main>
@@ -211,98 +208,65 @@ function kaartUitUrl(){
   return songById(id) || null;
 }
 
-/* ---------- YouTube ---------- */
-let yt = null, ytKlaar = false, timer = null, tikTimer = null;
-const tag = document.createElement("script");
-tag.src = "https://www.youtube.com/iframe_api";
-document.head.appendChild(tag);
+/* ---------- Audio ---------- */
+// Elk kaartje heeft een eigen mp3-fragment: audio/001.mp3 t/m audio/129.mp3 (alleen nummers, zodat de titel niet uitlekt).
+const audio = new Audio();
+audio.preload = "auto";
+audio.setAttribute("playsinline", "");
+let timer = null;
+const audioUrl = (s) => new URL(`audio/${String(s.id).padStart(3, "0")}.mp3`, location.href).href;
 
-// Eigen iframe, zodat we expliciet een referrer-beleid en origin meegeven.
-// Sommige (in-app) browsers sturen anders geen herkomst mee en dan weigert YouTube (fout 152/153).
-function maakIframe(){
-  const start = kaartUitUrl() || SONGS[0];
-  const params = new URLSearchParams({ enablejsapi: 1, controls: 0, disablekb: 1, playsinline: 1, rel: 0, fs: 0,
-    iv_load_policy: 3, origin: location.origin, widget_referrer: location.origin + location.pathname });
-  const f = document.createElement("iframe");
-  f.id = "ytPlayer"; f.width = 200; f.height = 200; f.title = "Muziekspeler";
-  f.allow = "autoplay; encrypted-media";
-  f.referrerPolicy = "strict-origin-when-cross-origin";
-  f.src = `https://www.youtube.com/embed/${start.video}?${params}`;
-  $("ytPlayer").replaceWith(f);
-  return f;
-}
-const FOUTEN = {
-  2: "ongeldige instelling", 5: "de speler kon de video niet afspelen", 100: "de video bestaat niet meer",
-  101: "de eigenaar staat insluiten niet toe", 150: "de eigenaar staat insluiten niet toe",
-  152: "deze browser stuurt geen herkomst mee – open de pagina in Safari of Chrome", 153: "deze browser stuurt geen herkomst mee – open de pagina in Safari of Chrome"
-};
-
-window.onYouTubeIframeAPIReady = () => {
-  yt = new YT.Player(maakIframe(), {
-    events: {
-      onReady: () => { ytKlaar = true; if (huidig) laadNummer(huidig, true); },
-      onStateChange: (e) => {
-        if (e.data === YT.PlayerState.PLAYING) { $("speler").classList.add("draait"); $("melding").textContent = "Luister goed…"; startTimer(); }
-        if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) $("speler").classList.remove("draait");
-      },
-      onError: (e) => {
-        clearTimeout(tikTimer);
-        $("melding").textContent = `Dit fragment kon niet geladen worden (fout ${e.data}${FOUTEN[e.data] ? ": " + FOUTEN[e.data] : ""}).`;
-        $("knoppenStart").classList.remove("verborgen");
-      }
-    }
-  });
-};
-
-function fragmentEind(s){ return Math.min(s.end, s.start + MAX_FRAGMENT); }
+function zetBron(s){ if (audio.src !== audioUrl(s)) { audio.src = audioUrl(s); audio.load(); } }
 
 function laadNummer(s, autoplay){
-  if (!ytKlaar) return;
-  yt.cueVideoById({ videoId: s.video, startSeconds: s.start, endSeconds: fragmentEind(s) });
+  zetBron(s);
   $("btnPlay").disabled = false;
   if (autoplay) {
-    // Probeer automatisch af te spelen; telefoons blokkeren dit vaak tot je tikt.
-    yt.playVideo();
-    clearTimeout(tikTimer);
-    tikTimer = setTimeout(() => {
-      if (yt.getPlayerState() !== YT.PlayerState.PLAYING && !$("melding").textContent.startsWith("Dit fragment")) $("melding").textContent = "Tik op ‘Speel af’ om te beginnen";
-    }, 1200);
+    // Telefoons blokkeren automatisch afspelen meestal tot je ergens op tikt.
+    audio.play().catch(() => { if (!audio.error) $("melding").textContent = "Tik op ‘Speel af’ om te beginnen"; });
   }
 }
 
 function speel(){
-  if (!huidig || !ytKlaar) return;
+  if (!huidig) return;
   $("melding").textContent = "";
-  clearTimeout(tikTimer);
-  yt.unMute();
-  const data = yt.getVideoData ? yt.getVideoData() : null;
-  const staatNu = yt.getPlayerState();
-  if (data && data.video_id === huidig.video && staatNu !== YT.PlayerState.UNSTARTED && staatNu !== YT.PlayerState.BUFFERING) {
-    yt.seekTo(huidig.start, true);
-    yt.playVideo();
-  } else {
-    // Ander of nog ladend fragment: in één keer laden én afspelen
-    yt.loadVideoById({ videoId: huidig.video, startSeconds: huidig.start, endSeconds: fragmentEind(huidig) });
-  }
+  zetBron(huidig);
+  audio.currentTime = 0;
+  audio.play().catch((e) => {
+    if (e.name === "AbortError") return; // ander fragment gekozen terwijl dit nog laadde
+    $("melding").textContent = "Dit fragment kon niet worden afgespeeld. Tik nogmaals op ‘Speel af’.";
+    $("knoppenStart").classList.remove("verborgen");
+  });
   $("btnOpnieuw").disabled = false;
   $("btnOnthul").disabled = false;
   $("knoppenStart").classList.add("verborgen");
   strooiNoten();
 }
 
+audio.addEventListener("playing", () => {
+  $("speler").classList.add("draait"); $("melding").textContent = "Luister goed…";
+  $("knoppenStart").classList.add("verborgen"); $("btnOpnieuw").disabled = false; $("btnOnthul").disabled = false;
+  startTimer();
+});
+audio.addEventListener("pause", () => $("speler").classList.remove("draait"));
+audio.addEventListener("ended", () => {
+  clearInterval(timer);
+  $("speler").classList.remove("draait");
+  $("voortgang").setAttribute("stroke-dashoffset", 0);
+  $("melding").textContent = "Waar hoort dit stuk in de tijdlijn?";
+});
+audio.addEventListener("error", () => {
+  $("melding").textContent = "Dit fragment kon niet geladen worden. Controleer je internetverbinding en probeer opnieuw.";
+  $("knoppenStart").classList.remove("verborgen");
+});
+
 function startTimer(){
   clearInterval(timer);
   const ring = $("voortgang"), omtrek = 289;
   timer = setInterval(() => {
-    if (!huidig || !yt.getCurrentTime) return;
-    const eind = fragmentEind(huidig), duur = eind - huidig.start;
-    const pos = yt.getCurrentTime() - huidig.start;
-    ring.setAttribute("stroke-dashoffset", omtrek * (1 - Math.min(1, Math.max(0, pos / duur))));
-    if (yt.getCurrentTime() >= eind - 0.15) {
-      yt.pauseVideo(); clearInterval(timer);
-      $("speler").classList.remove("draait");
-      $("melding").textContent = "Waar hoort dit stuk in de tijdlijn?";
-    }
+    const duur = audio.duration;
+    if (!duur || !isFinite(duur)) return;
+    ring.setAttribute("stroke-dashoffset", omtrek * (1 - Math.min(1, audio.currentTime / duur)));
   }, 200);
 }
 
@@ -318,7 +282,7 @@ function toonKaart(s, autoplay, klaarzetten = true){
   $("knoppenStart").classList.remove("verborgen");
   $("btnOpnieuw").disabled = true; $("btnOnthul").disabled = true;
   $("melding").textContent = staat.gespeeld.includes(s.id) ? "Deze kaart is dit spel al eerder gespeeld." : "";
-  if (klaarzetten) laadNummer(s, autoplay); else $("btnPlay").disabled = !ytKlaar;
+  if (klaarzetten) laadNummer(s, autoplay); else $("btnPlay").disabled = false;
   tekenTijdlijn();
 }
 
@@ -345,7 +309,7 @@ function trekKaart(){
   const s = pool[Math.floor(Math.random() * pool.length)];
   history.replaceState(null, "", "?k=" + s.id);
   toonKaart(s, false, false);
-  speel(); // dit is een tik, dus afspelen mag; speel() laadt het fragment zelf
+  speel(); // dit is een tik, dus afspelen mag
 }
 
 /* ---------- spelers & tijdlijn ---------- */
