@@ -48,7 +48,9 @@
   .plaat .gat{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--donker)}
   .plaat .label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-style:italic;
     color:var(--goud-licht);font-weight:600;font-size:min(5.4vw,20px);transform:translateY(-28%)}
-  .draait .plaat{animation:draai 2.6s linear infinite}
+  .plaat{animation:draai 2.6s linear infinite paused;cursor:pointer}
+  .draait .plaat{animation-play-state:running}
+  .plaat:focus-visible{outline:2px solid var(--goud-licht);outline-offset:6px}
   @keyframes draai{to{transform:rotate(360deg)}}
   svg.ring{position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);z-index:3;transform:rotate(-90deg);pointer-events:none}
   svg.ring circle{fill:none;stroke-width:1.6;stroke-linecap:round}
@@ -69,7 +71,11 @@
   .verborgen{display:none!important}
   button{min-height:44px;touch-action:manipulation}
   #knoppenSpel{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  #knoppenSpel #btnWillekeurig{grid-column:1 / -1}
+  #knoppenSpel #btnScan,#knoppenSpel #btnWillekeurig{grid-column:1 / -1}
+  .scanner{position:fixed;inset:0;z-index:20;background:#07170f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px}
+  .scanner .beeld{position:relative;width:min(80vw,60vh,420px);aspect-ratio:1;overflow:hidden;border:1px solid var(--goud);border-radius:3px;background:#000}
+  .scanner video{width:100%;height:100%;object-fit:cover;display:block}
+  .scanner p{margin:0;font-family:var(--serif);font-style:italic;font-size:19px;text-align:center;color:var(--goud-licht);max-width:340px}
   .nieuwe-speler{display:flex;gap:10px;align-items:flex-end;margin-top:14px}
   .nieuwe-speler input{flex:1}
   .nieuwe-speler button{flex:none}
@@ -133,7 +139,7 @@
   <section class="kaart" id="spelerKaart">
     <div class="kaartnr" id="kaartNr">Scan een kaartje</div>
     <div class="speler" id="speler">
-      <div class="plaat"><span class="label" id="plaatLabel">♪</span><span class="gat"></span></div>
+      <div class="plaat" id="plaat" role="button" tabindex="0" aria-label="Afspelen of pauzeren"><span class="label" id="plaatLabel">♪</span><span class="gat"></span></div>
       <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" stroke="rgba(200,164,93,.18)"/>
         <circle id="voortgang" cx="50" cy="50" r="46" stroke="#c8a45d" stroke-dasharray="289" stroke-dashoffset="289"/></svg>
       <div class="noten" id="noten"></div>
@@ -144,6 +150,7 @@
     <div class="knoppen" id="knoppenSpel">
       <button class="licht" id="btnOpnieuw" disabled>Opnieuw</button>
       <button class="licht" id="btnOnthul" disabled>Onthul</button>
+      <button id="btnScan">Scan een kaartje</button>
       <button class="licht" id="btnWillekeurig">Trek een kaart</button>
     </div>
     <div class="melding" id="melding"></div>
@@ -185,6 +192,14 @@
     <a href="https://www.youtube.com/@ClassicalPower" target="_blank" rel="noopener">Classical Power</a> · <a href="spelregels.html">Spelregels</a> · <a href="kaartjes.html">Kaartjes printen</a></footer>
 </main>
 
+<div class="scanner verborgen" id="scanner" role="dialog" aria-label="Kaartje scannen">
+  <div class="beeld"><video id="scanVideo" playsinline muted></video></div>
+  <p id="scanTekst" role="status"></p>
+  <button class="licht" id="btnScanStop">Annuleren</button>
+</div>
+
+<script async src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"
+        integrity="sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx" crossorigin="anonymous"></script>
 <script src="songs.js"></script>
 <script>
 "use strict";
@@ -219,6 +234,10 @@ audio.setAttribute("playsinline", "");
 let timer = null;
 const audioUrl = (s) => new URL(`audio/${String(s.id).padStart(3, "0")}.mp3`, location.href).href;
 
+// Kort stukje stilte: door dit tijdens een tik af te spelen, mag dezelfde speler daarna zonder nieuwe tik geluid maken.
+const STILTE = "data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACA" + "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
+const isStilte = () => audio.src.startsWith("data:");
+
 function zetBron(s){ if (audio.src !== audioUrl(s)) { audio.src = audioUrl(s); audio.load(); } }
 
 function laadNummer(s, autoplay){
@@ -226,7 +245,7 @@ function laadNummer(s, autoplay){
   $("btnPlay").disabled = false;
   if (autoplay) {
     // Telefoons blokkeren automatisch afspelen meestal tot je ergens op tikt.
-    audio.play().catch(() => { if (!audio.error) $("melding").textContent = "Tik op ‘Speel af’ om te beginnen"; });
+    audio.play().catch(() => { if (!audio.error) $("melding").textContent = "Tik op de plaat of op ‘Speel af’ om te beginnen"; });
   }
 }
 
@@ -247,21 +266,36 @@ function speel(){
 }
 
 audio.addEventListener("playing", () => {
+  if (isStilte()) return;
   $("speler").classList.add("draait"); $("melding").textContent = "Luister goed…";
   $("knoppenStart").classList.add("verborgen"); $("btnOpnieuw").disabled = false; $("btnOnthul").disabled = false;
   startTimer();
 });
 audio.addEventListener("pause", () => $("speler").classList.remove("draait"));
 audio.addEventListener("ended", () => {
+  if (isStilte()) return;
   clearInterval(timer);
   $("speler").classList.remove("draait");
   $("voortgang").setAttribute("stroke-dashoffset", 0);
   $("melding").textContent = "Waar hoort dit stuk in de tijdlijn?";
 });
 audio.addEventListener("error", () => {
+  if (isStilte()) return;
   $("melding").textContent = "Dit fragment kon niet geladen worden. Controleer je internetverbinding en probeer opnieuw.";
   $("knoppenStart").classList.remove("verborgen");
 });
+
+// Tik op de plaat: pauzeren, verder spelen of (opnieuw) beginnen
+function tikPlaat(){
+  if (!huidig) return;
+  if (isStilte() || audio.ended || audio.currentTime === 0) { speel(); return; }
+  if (audio.paused) {
+    audio.play().catch(() => { $("melding").textContent = "Tik nogmaals op de plaat om verder te luisteren"; });
+  } else {
+    audio.pause();
+    $("melding").textContent = "Gepauzeerd. Tik op de plaat om verder te luisteren.";
+  }
+}
 
 function startTimer(){
   clearInterval(timer);
@@ -278,6 +312,8 @@ function toonKaart(s, autoplay, klaarzetten = true){
   huidig = s; gekozenSlot = null; gecontroleerd = false; sterIngeleverd = null;
   $("kaartNr").textContent = "Kaart nr. " + s.id;
   $("plaatLabel").textContent = "#" + s.id;
+  const plaat = $("plaat"); plaat.style.animation = "none"; void plaat.offsetWidth; plaat.style.animation = ""; // plaat weer rechtop
+  $("btnScan").classList.add("licht");
   $("antwoord").innerHTML = "";
   $("uitslag").innerHTML = "";
   $("raadTitel").value = ""; $("raadComp").value = "";
@@ -314,6 +350,76 @@ function trekKaart(){
   toonKaart(s, false, false);
   speel(); // dit is een tik, dus afspelen mag
 }
+
+/* ---------- kaartje scannen in de pagina ---------- */
+// Het camerabeeld wordt alleen op het toestel zelf bekeken en nergens opgeslagen of verstuurd.
+let scanStroom = null, scanNr = 0;
+
+function kaartUitQr(tekst){
+  try {
+    const u = new URL(tekst);
+    return /^https?:$/.test(u.protocol) && /^\d+$/.test(u.searchParams.get("k") || "") ? songById(Number(u.searchParams.get("k"))) || null : null;
+  } catch { return null; }
+}
+
+function stopScan(){
+  scanNr++;
+  if (scanStroom) scanStroom.getTracks().forEach(t => t.stop());
+  scanStroom = null;
+  $("scanVideo").srcObject = null;
+  $("scanner").classList.add("verborgen");
+}
+
+async function startScan(){
+  audio.pause();
+  audio.src = STILTE; audio.play().catch(() => {}); // moet direct in de tik gebeuren
+  if (huidig) $("melding").textContent = "";
+  const nr = ++scanNr, video = $("scanVideo");
+  $("scanTekst").textContent = "De camera wordt gestart…";
+  $("scanner").classList.remove("verborgen");
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    $("scanTekst").textContent = "Deze browser geeft geen toegang tot de camera. Open de pagina in Safari of Chrome, of scan met je camera-app."; return;
+  }
+  try {
+    const stroom = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } } });
+    if (nr !== scanNr) { stroom.getTracks().forEach(t => t.stop()); return; } // intussen geannuleerd
+    scanStroom = stroom; video.srcObject = stroom;
+    await video.play();
+  } catch (e) {
+    if (nr !== scanNr) return;
+    $("scanTekst").textContent = e.name === "NotAllowedError" ? "Geef deze pagina toestemming voor de camera, of scan met je camera-app."
+      : "De camera kon niet worden gestart. Je kunt ook scannen met je camera-app.";
+    return;
+  }
+  $("scanTekst").textContent = "Richt de camera op de QR-code";
+  const doek = document.createElement("canvas"), pen = doek.getContext("2d", { willReadFrequently: true }), begin = Date.now();
+  const kijk = () => {
+    if (nr !== scanNr) return;
+    if (typeof jsQR !== "function") {
+      if (Date.now() - begin > 8000) $("scanTekst").textContent = "De scanner kon niet geladen worden. Scan met je camera-app of probeer het opnieuw.";
+    } else if (video.videoWidth) {
+      const schaal = Math.min(1, 720 / Math.max(video.videoWidth, video.videoHeight));
+      doek.width = Math.round(video.videoWidth * schaal); doek.height = Math.round(video.videoHeight * schaal);
+      pen.drawImage(video, 0, 0, doek.width, doek.height);
+      const code = jsQR(pen.getImageData(0, 0, doek.width, doek.height).data, doek.width, doek.height, { inversionAttempts: "dontInvert" });
+      if (code && code.data) {
+        const s = kaartUitQr(code.data);
+        if (s) {
+          stopScan();
+          history.replaceState(null, "", "?k=" + s.id);
+          toonKaart(s, false, false);
+          speel();
+          zachtNaar($("spelerKaart"));
+          return;
+        }
+        $("scanTekst").textContent = "Dit is geen kaartje van Klassieke Hitster";
+      }
+    }
+    setTimeout(kijk, 120);
+  };
+  kijk();
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden && !$("scanner").classList.contains("verborgen")) stopScan(); });
 
 /* ---------- spelers & tijdlijn ---------- */
 function startkaart(){
@@ -508,6 +614,10 @@ $("btnPlay").onclick = speel;
 $("btnOpnieuw").onclick = () => { speel(); };
 $("btnOnthul").onclick = onthul;
 $("btnWillekeurig").onclick = trekKaart;
+$("btnScan").onclick = startScan;
+$("btnScanStop").onclick = stopScan;
+$("plaat").onclick = tikPlaat;
+$("plaat").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tikPlaat(); } };
 $("formSpeler").onsubmit = (e) => { e.preventDefault(); spelerErbij(); };
 $("btnControleer").onclick = controleer;
 $("btnSter").onclick = leverSterIn;
@@ -517,7 +627,7 @@ addEventListener("hashchange", () => { const s = kaartUitUrl(); if (s) toonKaart
 
 const start = kaartUitUrl();
 if (start) { toonKaart(start, true); confetti(80); }
-else { $("melding").textContent = "Scan een QR-code met je camera, of trek hieronder een digitale kaart."; tekenTijdlijn(); }
+else { $("melding").textContent = "Scan een kaartje of trek een digitale kaart."; $("knoppenStart").classList.add("verborgen"); tekenTijdlijn(); }
 </script>
 </body>
 </html>
