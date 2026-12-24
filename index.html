@@ -110,8 +110,7 @@
   .uitslag li{padding:2px 0}
   .klein{font-size:13px;opacity:.85}
   #plaatsInfo{text-align:center;font-family:var(--serif);font-style:italic;font-size:17px;margin-bottom:10px;opacity:1}
-  details{margin-top:18px;border-top:1px solid var(--lijn);padding-top:12px}
-  summary{cursor:pointer;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--goud)}
+  .regels{display:block;margin-top:18px;border-top:1px solid var(--lijn);padding:16px 0 6px;text-align:center;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--goud)}
   footer{text-align:center;font-size:11px;letter-spacing:.06em;opacity:.6;margin-top:26px}
   footer a{color:var(--goud-licht)}
 </style>
@@ -166,13 +165,7 @@
       <input type="text" id="naamSpeler" maxlength="20" placeholder="Naam nieuwe speler" aria-label="Naam nieuwe speler" enterkeyhint="done">
       <button class="licht" type="submit">Toevoegen</button>
     </form>
-    <details>
-      <summary>Spelregels</summary>
-      <p class="klein">Scan een kaartje (of trek een digitale kaart) en luister. De speler die aan de beurt is kiest waar het stuk in zijn of haar tijdlijn hoort:
-      ervoor, ertussen of erna. Optioneel raad je ook titel en componist. Ligt het jaar goed? Dan blijft de kaart liggen.
-      Titel én componist goed? Dan verdien je een ster ✦ – inleveren voor een extra kans of een kaart overslaan.
-      Wie het eerst 10 kaarten op de tijdlijn heeft, wint. Iedere speler begint met één willekeurige startkaart.</p>
-    </details>
+    <a class="regels" href="spelregels.html">Lees de spelregels</a>
     <div class="knoppen">
       <button class="licht" id="btnReset">Nieuw spel</button>
     </div>
@@ -180,7 +173,7 @@
 
   <footer>Opnames uit compilaties van <a href="https://www.youtube.com/watch?v=jPPt6aa8O_Y" target="_blank" rel="noopener">Piano Music Bros.</a>,
     <a href="https://www.youtube.com/watch?v=QJ2ZM-3YTg0" target="_blank" rel="noopener">Isiajno</a> &amp;
-    <a href="https://www.youtube.com/@ClassicalPower" target="_blank" rel="noopener">Classical Power</a> · <a href="kaartjes.html">Kaartjes printen</a></footer>
+    <a href="https://www.youtube.com/@ClassicalPower" target="_blank" rel="noopener">Classical Power</a> · <a href="spelregels.html">Spelregels</a> · <a href="kaartjes.html">Kaartjes printen</a></footer>
 </main>
 
 <script src="songs.js"></script>
@@ -416,7 +409,7 @@ function controleer(){
 
   onthul();
   const u = $("uitslag"); u.innerHTML = "";
-  const box = el("div", "uitslag " + (jaarGoed ? "goed" : "fout"), jaarGoed ? "Goed geplaatst — de kaart blijft liggen." : "Helaas, verkeerde plek — de kaart gaat terug.");
+  const box = el("div", "uitslag " + (jaarGoed ? "goed" : "fout"), jaarGoed ? "Goed geplaatst — de kaart blijft liggen." : "Helaas, verkeerde plek — de kaart gaat uit het spel.");
   const ul = el("ul");
   if ($("raadTitel").value.trim()) ul.append(el("li", null, (tGoed ? "✓" : "✗") + " Titel: " + $("raadTitel").value.trim()));
   if ($("raadComp").value.trim()) ul.append(el("li", null, (cGoed ? "✓" : "✗") + " Componist: " + $("raadComp").value.trim()));

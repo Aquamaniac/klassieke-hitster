@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a22">
+<title>Klassieke Hitster – Spelregels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<style>
+  :root{
+    --goud:#c8a45d; --goud-licht:#e6cf9a; --lijn:rgba(200,164,93,.35); --creme:#f4eee2; --donker:#10261e;
+    --serif:"Cormorant Garamond",Georgia,serif; --sans:Inter,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{font-family:var(--sans);color:var(--creme);font-size:15px;line-height:1.6;
+    background:radial-gradient(ellipse at 50% -10%,#1d4a3a 0%,#0f2a22 45%,#07170f 100%) fixed}
+  body::before{content:"";position:fixed;top:max(10px,env(safe-area-inset-top));bottom:max(10px,env(safe-area-inset-bottom));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));border:1px solid var(--lijn);pointer-events:none}
+  main{max-width:540px;margin:0 auto;padding:calc(38px + env(safe-area-inset-top)) 22px calc(44px + env(safe-area-inset-bottom))}
+  header{text-align:center;margin-bottom:26px}
+  .eyebrow{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--goud)}
+  h1{font-family:var(--serif);font-weight:600;margin:4px 0 0;font-size:clamp(40px,11vw,56px);line-height:1.05}
+  .sub{font-family:var(--serif);font-style:italic;font-size:19px;line-height:1.35;color:var(--goud-licht);margin:10px 0 0}
+  section{background:rgba(255,255,255,.035);border:1px solid var(--lijn);border-radius:3px;padding:24px 24px 20px;margin-bottom:16px}
+  h2{font-family:var(--serif);font-weight:600;font-size:27px;line-height:1.2;margin:0 0 10px}
+  p{margin:0 0 10px}
+  ol,ul{margin:0 0 6px;padding-left:22px}
+  li{margin-bottom:8px}
+  li::marker{color:var(--goud)}
+  strong{font-weight:600;color:var(--goud-licht)}
+  .terug{text-align:center;margin-top:24px}
+  .knop{display:inline-block;font-weight:600;font-size:12px;letter-spacing:.16em;text-transform:uppercase;border-radius:2px;padding:15px 28px;
+    color:var(--donker);background:var(--goud);text-decoration:none}
+  .knop:hover{background:var(--goud-licht)}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">Klassieke Hitster</div>
+    <h1>Spelregels</h1>
+    <p class="sub">Luister naar een fragment en leg het op de juiste plek in je tijdlijn. Wie het eerst 10 kaarten heeft, wint.</p>
+  </header>
+
+  <section>
+    <h2>Voorbereiding</h2>
+    <ul>
+      <li>Schud de kaartjes en leg ze op een stapel met de <strong>QR-code naar boven</strong>. Op de achterkant staat het antwoord.</li>
+      <li>Iedere speler (of elk team) pakt één startkaart en legt die open neer, met het jaartal zichtbaar. Dat is het begin van je tijdlijn.</li>
+      <li>Iedereen krijgt <strong>2 sterren</strong>. Gebruik daarvoor bijvoorbeeld muntjes of kerstkransjes.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Een beurt</h2>
+    <ol>
+      <li><strong>Scan</strong> het bovenste kaartje zonder de achterkant te bekijken en tik op ‘Speel af’.</li>
+      <li><strong>Leg</strong> het kaartje in je tijdlijn: vóór, tussen of na de kaarten die er al liggen. Bij een gelijk jaartal is zowel ervoor als erna goed.</li>
+      <li><strong>Raad</strong> als je wilt ook de titel en de componist. Zeg je antwoord hardop voordat het kaartje wordt omgedraaid.</li>
+      <li><strong>Draai</strong> het kaartje om. Ligt het goed, dan blijft het liggen. Ligt het fout, dan gaat het uit het spel.</li>
+    </ol>
+    <p>Daarna is de volgende speler aan de beurt.</p>
+  </section>
+
+  <section>
+    <h2>Sterren ✦</h2>
+    <p>Heb je de titel én de componist goed, dan verdien je een ster, ook als het kaartje op de verkeerde plek lag. Je kunt in je eigen beurt een ster inleveren om:</p>
+    <ul>
+      <li><strong>over te slaan:</strong> ken je het stuk niet, pak dan een ander kaartje voordat je het antwoord bekijkt;</li>
+      <li><strong>nog een kans te krijgen:</strong> lag je kaartje fout, probeer het dan meteen met een nieuw kaartje.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Winnen</h2>
+    <p>Wie als eerste <strong>10 kaarten</strong> in de tijdlijn heeft, wint. De startkaart telt mee. Wil je korter spelen, spreek dan vooraf een lager aantal af.</p>
+  </section>
+
+  <section>
+    <h2>De tijdlijn in de app</h2>
+    <p>Je kunt de tijdlijnen ook op één telefoon bijhouden, met of zonder papieren kaartjes.</p>
+    <ul>
+      <li>Voeg onder ‘Tijdlijn’ alle spelers toe. De app deelt de startkaarten en 2 sterren uit.</li>
+      <li>Tik aan het begin van elke beurt op de <strong>naam van de speler</strong>; de app wisselt niet vanzelf.</li>
+      <li>Scan een kaartje of tik op ‘Trek een kaart’. Kies een plek, vul eventueel titel en componist in en tik op ‘Controleer’. Tik niet eerst op ‘Onthul’, want dan zie je het antwoord.</li>
+      <li>Is een goed antwoord door de spelling afgekeurd, tik dan op ‘Toch goed geraden?’.</li>
+      <li>De app telt verdiende sterren op, maar haalt <strong>ingeleverde sterren er niet af</strong>. Houd die zelf bij.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Goed om te weten</h2>
+    <ul>
+      <li>Het jaartal is het jaar waarin het stuk is gecomponeerd, uitgegeven of voor het eerst uitgevoerd. Bij ‘circa’ is het een schatting; voor het spel geldt het jaar op het kaartje.</li>
+      <li>De tijdlijnen worden bewaard in de browser van de telefoon waarop je speelt. Scan daarom steeds met dezelfde telefoon en app.</li>
+    </ul>
+  </section>
+
+  <p class="terug"><a class="knop" id="terug" href="index.html">Terug naar het spel</a></p>
+</main>
+<script>
+  // Kom je uit het spel, ga dan echt terug, zodat het kaartje dat open stond behouden blijft.
+  document.getElementById("terug").addEventListener("click", (e) => {
+    if (document.referrer.startsWith(location.origin + "/") && history.length > 1) { e.preventDefault(); history.back(); }
+  });
+</script>
+</body>
+</html>
