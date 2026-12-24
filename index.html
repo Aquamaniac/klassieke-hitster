@@ -89,6 +89,10 @@
   .spelers{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
   .speler-tab{padding:9px 16px;font-size:11px}
   .tokens{font-size:12px;letter-spacing:.08em;color:var(--goud-licht);margin:0 0 14px;text-align:center}
+  .ster-actie{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 16px}
+  .ster-actie button{padding:9px 16px;font-size:11px}
+  .ster-melding{flex-basis:100%;text-align:center;font-family:var(--serif);font-style:italic;font-size:17px;color:var(--goud-licht)}
+  .ster-melding:empty{display:none}
   .tijdlijn{display:flex;flex-direction:column;gap:6px}
   .tl-kaart{display:flex;align-items:center;gap:14px;background:var(--creme);color:var(--donker);border-radius:2px;padding:10px 14px}
   .tl-kaart .j{font-family:var(--serif);font-weight:600;font-size:28px;min-width:64px;color:var(--wijn)}
@@ -151,6 +155,11 @@
     <h2>Tijdlijn</h2>
     <div class="spelers" id="spelers"></div>
     <div class="tokens" id="tokens"></div>
+    <div class="ster-actie verborgen" id="sterActie">
+      <button class="licht" id="btnSter">Ster inleveren</button>
+      <button class="licht verborgen" id="btnSterTerug">Ongedaan maken</button>
+      <div class="ster-melding" id="sterMelding" role="status"></div>
+    </div>
     <div id="plaatsInfo" class="klein"></div>
     <div class="tijdlijn" id="tijdlijn"></div>
     <div id="raadVelden" class="verborgen">
@@ -192,6 +201,7 @@ const songById = (id) => SONGS.find(s => s.id === id);
 let huidig = null;        // huidig nummer
 let gekozenSlot = null;   // index van gekozen plek in de tijdlijn
 let gecontroleerd = false;
+let sterIngeleverd = null; // index van de speler die net een ster inleverde (voor "Ongedaan maken")
 
 /* ---------- kaart bepalen uit URL ---------- */
 function kaartUitUrl(){
@@ -265,7 +275,7 @@ function startTimer(){
 
 /* ---------- kaart tonen ---------- */
 function toonKaart(s, autoplay, klaarzetten = true){
-  huidig = s; gekozenSlot = null; gecontroleerd = false;
+  huidig = s; gekozenSlot = null; gecontroleerd = false; sterIngeleverd = null;
   $("kaartNr").textContent = "Kaart nr. " + s.id;
   $("plaatLabel").textContent = "#" + s.id;
   $("antwoord").innerHTML = "";
@@ -334,6 +344,11 @@ function tekenTijdlijn(){
   const tl = $("tijdlijn"); tl.innerHTML = "";
   const speler = staat.spelers[staat.actief];
   $("tokens").textContent = speler ? `✦ Sterren: ${speler.tokens}   ·   Doel: ${DOEL} kaarten` : "";
+  const netIngeleverd = !!speler && sterIngeleverd === staat.actief;
+  $("sterActie").classList.toggle("verborgen", !speler);
+  $("btnSter").disabled = !speler || speler.tokens < 1;
+  $("btnSterTerug").classList.toggle("verborgen", !netIngeleverd);
+  $("sterMelding").textContent = netIngeleverd ? "Ster ingeleverd. Scan of trek een nieuw kaartje." : "";
   if (!speler) { tl.append(el("div", "leeg", "Voeg hieronder spelers toe. Iedereen krijgt een startkaart.")); $("raadVelden").classList.add("verborgen"); return; }
 
   const kaarten = speler.kaarten.map(songById).sort((a, b) => a.year - b.year);
@@ -361,6 +376,19 @@ function tekenTijdlijn(){
 
   $("raadVelden").classList.toggle("verborgen", !magPlaatsen);
   $("btnControleer").disabled = gekozenSlot === null;
+}
+
+/* ---------- sterren inleveren ---------- */
+function leverSterIn(){
+  const speler = staat.spelers[staat.actief];
+  if (!speler || speler.tokens < 1) return;
+  speler.tokens--; sterIngeleverd = staat.actief;
+  bewaar(); tekenTijdlijn();
+}
+function sterTerug(){
+  if (sterIngeleverd === null || sterIngeleverd !== staat.actief) return;
+  staat.spelers[sterIngeleverd].tokens++; sterIngeleverd = null;
+  bewaar(); tekenTijdlijn();
 }
 
 /* ---------- controleren ---------- */
@@ -482,7 +510,9 @@ $("btnOnthul").onclick = onthul;
 $("btnWillekeurig").onclick = trekKaart;
 $("formSpeler").onsubmit = (e) => { e.preventDefault(); spelerErbij(); };
 $("btnControleer").onclick = controleer;
-$("btnReset").onclick = () => { if (confirm("Nieuw spel beginnen? Alle tijdlijnen worden gewist.")) { staat = { spelers: [], actief: 0, gespeeld: [] }; bewaar(); tekenTijdlijn(); } };
+$("btnSter").onclick = leverSterIn;
+$("btnSterTerug").onclick = sterTerug;
+$("btnReset").onclick = () => { if (confirm("Nieuw spel beginnen? Alle tijdlijnen worden gewist.")) { staat = { spelers: [], actief: 0, gespeeld: [] }; sterIngeleverd = null; bewaar(); tekenTijdlijn(); } };
 addEventListener("hashchange", () => { const s = kaartUitUrl(); if (s) toonKaart(s, true); });
 
 const start = kaartUitUrl();
