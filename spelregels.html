@@ -29,6 +29,10 @@
   li{margin-bottom:8px}
   li::marker{color:var(--goud)}
   strong{font-weight:600;color:var(--goud-licht)}
+  .feest{border-color:var(--goud);background:rgba(200,164,93,.1);scroll-margin-top:24px}
+  .feest .eyebrow{margin-bottom:6px}
+  .spring{margin:14px 0 0;font-size:14px}
+  .spring a{color:var(--goud-licht)}
   .terug{text-align:center;margin-top:24px}
   .knop{display:inline-block;font-weight:600;font-size:12px;letter-spacing:.16em;text-transform:uppercase;border-radius:2px;padding:15px 28px;
     color:var(--donker);background:var(--goud);text-decoration:none}
@@ -41,6 +45,7 @@
     <div class="eyebrow">Klassieke Hitster</div>
     <h1>Spelregels</h1>
     <p class="sub">Luister naar een fragment en leg het op de juiste plek in je tijdlijn. Wie het eerst 10 kaarten heeft, wint.</p>
+    <p class="spring"><a href="#eerste-kerstdag">Naar de 1e kerstdag editie</a></p>
   </header>
 
   <section>
@@ -89,6 +94,26 @@
     </ul>
   </section>
 
+  <section class="feest" id="eerste-kerstdag">
+    <div class="eyebrow">Speciale spelvorm</div>
+    <h2>1e kerstdag editie</h2>
+    <p>Geen tijdlijn en geen sterren: je verzamelt punten door componisten en titels te raden. Met <strong>10 punten</strong> mag je je cadeautje openen.</p>
+    <ol>
+      <li>Leg voor iedereen een cadeautje klaar en houd de punten bij op papier. Iedereen begint op 0.</li>
+      <li>Speel om de beurt. Scan een kaartje of tik op ‘Trek een kaart’ en luister naar het fragment.</li>
+      <li>Noem de componist, de titel of allebei. Tik daarna op ‘Onthul’ of draai het kaartje om.</li>
+      <li>Tel je punten:
+        <ul>
+          <li>componist goed: <strong>1 punt</strong></li>
+          <li>titel goed: <strong>1 punt</strong></li>
+          <li>allebei goed: <strong>2 punten</strong></li>
+        </ul>
+      </li>
+      <li>Heb je 10 punten, dan mag je je cadeautje openen. De anderen spelen door tot alle cadeautjes open zijn.</li>
+    </ol>
+    <p>De titel hoeft niet woord voor woord te kloppen: bij ‘Habanera (Carmen)’ is ‘Habanera’ ook goed. Bij twijfel beslist de groep.</p>
+  </section>
+
   <section>
     <h2>Goed om te weten</h2>
     <ul>
@@ -100,6 +125,10 @@
   <p class="terug"><a class="knop" id="terug" href="index.html">Terug naar het spel</a></p>
 </main>
 <script>
+  // Springen zonder extra stap in de geschiedenis, zodat "Terug naar het spel" in één keer werkt.
+  document.querySelector(".spring a").addEventListener("click", (e) => {
+    e.preventDefault(); document.getElementById("eerste-kerstdag").scrollIntoView({ behavior: "smooth" });
+  });
   // Kom je uit het spel, ga dan echt terug, zodat het kaartje dat open stond behouden blijft.
   document.getElementById("terug").addEventListener("click", (e) => {
     if (document.referrer.startsWith(location.origin + "/") && history.length > 1) { e.preventDefault(); history.back(); }
