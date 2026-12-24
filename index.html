@@ -120,6 +120,21 @@
   .uitslag li{padding:2px 0}
   .klein{font-size:13px;opacity:.85}
   #plaatsInfo{text-align:center;font-family:var(--serif);font-style:italic;font-size:17px;margin-bottom:10px;opacity:1}
+  /* 1e kerstdag editie: puntenteller */
+  body.kerst .alleen-gewoon,body:not(.kerst) .alleen-kerst{display:none!important}
+  .spelvorm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:22px}
+  .spelvorm button{padding:12px 8px;font-size:11px;transition:none}
+  .stand{text-align:center;color:var(--goud-licht);font-size:13px;margin:0 0 16px}
+  .punten{display:flex;flex-direction:column;gap:8px}
+  .punt-rij{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--creme);color:var(--donker);border-radius:2px;padding:10px 12px}
+  .punt-rij .wie{flex:1;min-width:0;font-family:var(--serif);font-weight:600;font-size:20px;line-height:1.15;overflow-wrap:anywhere}
+  .punt-rij .aantal{flex:none;font-family:var(--serif);font-weight:600;font-size:26px;color:var(--wijn);white-space:nowrap}
+  .punt-rij .aantal small{font-size:15px;color:#5b6b63}
+  .punt-rij button{flex:none;min-width:44px;padding:8px;font-size:14px;letter-spacing:0}
+  .punt-rij button.licht{color:var(--donker);border-color:var(--goud)}
+  .punt-rij .status{flex-basis:100%;font-size:13px;color:#4a5a52}
+  .punt-rij.open{box-shadow:0 0 0 2px var(--goud)}
+  .punt-rij.open .status{color:var(--wijn);font-weight:600}
   .regels{display:block;margin-top:18px;border-top:1px solid var(--lijn);padding:16px 0 6px;text-align:center;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--goud)}
   footer{text-align:center;font-size:11px;letter-spacing:.06em;opacity:.6;margin-top:26px}
   footer a{color:var(--goud-licht)}
@@ -157,13 +172,33 @@
     <div id="antwoord"></div>
   </section>
 
+  <div class="spelvorm" role="group" aria-label="Spelvorm">
+    <button id="btnVormTijdlijn">Tijdlijn</button>
+    <button id="btnVormKerst">1e kerstdag</button>
+  </div>
+
+  <!-- 1E KERSTDAG: PUNTENTELLER -->
+  <section class="kaart alleen-kerst" id="kerstKaart">
+    <h2>Puntenteller</h2>
+    <p class="stand" id="kerstStand" role="status"></p>
+    <div class="punten" id="kerstSpelers"></div>
+    <form class="nieuwe-speler" id="formKerst" autocomplete="off">
+      <input type="text" id="naamKerst" maxlength="20" placeholder="Naam" aria-label="Voor wie is de surprise?" enterkeyhint="done">
+      <button class="licht" type="submit">Toevoegen</button>
+    </form>
+    <a class="regels" href="spelregels.html#eerste-kerstdag">Lees de spelregels</a>
+    <div class="knoppen">
+      <button class="licht" id="btnKerstReset">Nieuw spel</button>
+    </div>
+  </section>
+
   <!-- TIJDLIJN -->
   <section class="kaart" id="tijdlijnKaart">
     <h2>Tijdlijn</h2>
-    <div class="spelers" id="spelers"></div>
-    <div class="tokens" id="tokens"></div>
-    <div class="ster-actie verborgen" id="sterActie">
-      <button class="licht" id="btnSter">Ster inleveren</button>
+    <div class="spelers alleen-gewoon" id="spelers"></div>
+    <div class="tokens alleen-gewoon" id="tokens"></div>
+    <div class="ster-actie alleen-gewoon verborgen" id="sterActie">
+      <button class="licht" id="btnSter">Token inleveren</button>
       <button class="licht verborgen" id="btnSterTerug">Ongedaan maken</button>
       <div class="ster-melding" id="sterMelding" role="status"></div>
     </div>
@@ -174,15 +209,19 @@
       <input type="text" id="raadTitel" autocomplete="off" placeholder="Bijv. Für Elise">
       <label for="raadComp">Componist (optioneel)</label>
       <input type="text" id="raadComp" autocomplete="off" placeholder="Bijv. Beethoven">
+      <div class="alleen-kerst">
+        <label for="raadJaar">Jaartal (optioneel)</label>
+        <input type="text" id="raadJaar" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Bijv. 1810">
+      </div>
       <div class="knoppen"><button id="btnControleer" disabled>Controleer</button></div>
     </div>
     <div id="uitslag"></div>
-    <form class="nieuwe-speler" id="formSpeler" autocomplete="off">
+    <form class="nieuwe-speler alleen-gewoon" id="formSpeler" autocomplete="off">
       <input type="text" id="naamSpeler" maxlength="20" placeholder="Naam nieuwe speler" aria-label="Naam nieuwe speler" enterkeyhint="done">
       <button class="licht" type="submit">Toevoegen</button>
     </form>
-    <a class="regels" href="spelregels.html">Lees de spelregels</a>
-    <div class="knoppen">
+    <a class="regels alleen-gewoon" href="spelregels.html">Lees de spelregels</a>
+    <div class="knoppen alleen-gewoon">
       <button class="licht" id="btnReset">Nieuw spel</button>
     </div>
   </section>
@@ -206,17 +245,20 @@
 const $ = (id) => document.getElementById(id);
 const OPSLAG = "klassieke-hitster-v1";
 const DOEL = 10;
+const KERST_OPSLAG = "klassieke-hitster-kerstdag-v1", KERST_PUNTEN = 10, KERST_KAARTEN = 30;
 
 /* ---------- toestand ---------- */
 let staat = laad() || { spelers: [], actief: 0, gespeeld: [] };
 function laad(){ try { return JSON.parse(localStorage.getItem(OPSLAG)); } catch { return null; } }
 function bewaar(){ localStorage.setItem(OPSLAG, JSON.stringify(staat)); }
+let kerst = laadKerst();
+const spel = () => kerst.aan ? kerst : staat; // het spel dat nu op het scherm staat
 const songById = (id) => SONGS.find(s => s.id === id);
 
 let huidig = null;        // huidig nummer
 let gekozenSlot = null;   // index van gekozen plek in de tijdlijn
 let gecontroleerd = false;
-let sterIngeleverd = null; // index van de speler die net een ster inleverde (voor "Ongedaan maken")
+let sterIngeleverd = null; // index van de speler die net een token inleverde (voor "Ongedaan maken")
 
 /* ---------- kaart bepalen uit URL ---------- */
 function kaartUitUrl(){
@@ -269,7 +311,7 @@ audio.addEventListener("playing", () => {
   if (isStilte()) return;
   $("speler").classList.add("draait"); $("melding").textContent = "Luister goed…";
   $("knoppenStart").classList.add("verborgen"); $("btnOpnieuw").disabled = false; $("btnOnthul").disabled = false;
-  startTimer();
+  startTimer(); telKaart();
 });
 audio.addEventListener("pause", () => $("speler").classList.remove("draait"));
 audio.addEventListener("ended", () => {
@@ -277,7 +319,7 @@ audio.addEventListener("ended", () => {
   clearInterval(timer);
   $("speler").classList.remove("draait");
   $("voortgang").setAttribute("stroke-dashoffset", 0);
-  $("melding").textContent = "Waar hoort dit stuk in de tijdlijn?";
+  $("melding").textContent = kerst.aan ? "Waar hoort dit stuk? En wat zijn de titel, de componist en het jaartal?" : "Waar hoort dit stuk in de tijdlijn?";
 });
 audio.addEventListener("error", () => {
   if (isStilte()) return;
@@ -316,11 +358,11 @@ function toonKaart(s, autoplay, klaarzetten = true){
   $("btnScan").classList.add("licht");
   $("antwoord").innerHTML = "";
   $("uitslag").innerHTML = "";
-  $("raadTitel").value = ""; $("raadComp").value = "";
+  $("raadTitel").value = ""; $("raadComp").value = ""; $("raadJaar").value = "";
   $("voortgang").setAttribute("stroke-dashoffset", 289);
   $("knoppenStart").classList.remove("verborgen");
   $("btnOpnieuw").disabled = true; $("btnOnthul").disabled = true;
-  $("melding").textContent = staat.gespeeld.includes(s.id) ? "Deze kaart is dit spel al eerder gespeeld." : "";
+  $("melding").textContent = spel().gespeeld.includes(s.id) ? "Deze kaart is dit spel al eerder gespeeld." : "";
   if (klaarzetten) laadNummer(s, autoplay); else $("btnPlay").disabled = false;
   tekenTijdlijn();
 }
@@ -332,6 +374,7 @@ function onthul(){
   const box = el("div", "antwoord");
   box.append(el("div", "jaar", (huidig.ca ? "ca. " : "") + huidig.year), el("div", "titel", huidig.title), el("div", "comp", huidig.composer));
   a.append(box);
+  telKaart();
   confetti(60);
   zachtNaar(a);
 }
@@ -341,8 +384,8 @@ function el(tag, cls, tekst){ const e = document.createElement(tag); if (cls) e.
 
 /* ---------- willekeurige kaart ---------- */
 function trekKaart(){
-  const inGebruik = new Set(staat.gespeeld);
-  staat.spelers.forEach(p => p.kaarten.forEach(id => inGebruik.add(id)));
+  const inGebruik = new Set(spel().gespeeld);
+  spel().spelers.forEach(p => p.kaarten.forEach(id => inGebruik.add(id)));
   const vrij = SONGS.filter(s => !inGebruik.has(s.id));
   const pool = vrij.length ? vrij : SONGS;
   const s = pool[Math.floor(Math.random() * pool.length)];
@@ -423,8 +466,9 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && !$(
 
 /* ---------- spelers & tijdlijn ---------- */
 function startkaart(){
-  const bezet = new Set(staat.gespeeld);
-  staat.spelers.forEach(p => p.kaarten.forEach(id => bezet.add(id)));
+  const bezet = new Set(spel().gespeeld);
+  if (huidig) bezet.add(huidig.id);
+  spel().spelers.forEach(p => p.kaarten.forEach(id => bezet.add(id)));
   const vrij = SONGS.filter(s => !bezet.has(s.id));
   return vrij[Math.floor(Math.random() * vrij.length)].id;
 }
@@ -448,17 +492,17 @@ function tekenTijdlijn(){
   });
 
   const tl = $("tijdlijn"); tl.innerHTML = "";
-  const speler = staat.spelers[staat.actief];
-  $("tokens").textContent = speler ? `✦ Sterren: ${speler.tokens}   ·   Doel: ${DOEL} kaarten` : "";
+  const speler = spel().spelers[spel().actief];
+  $("tokens").textContent = speler ? `Tokens: ${speler.tokens}   ·   Doel: ${DOEL} kaarten` : "";
   const netIngeleverd = !!speler && sterIngeleverd === staat.actief;
   $("sterActie").classList.toggle("verborgen", !speler);
   $("btnSter").disabled = !speler || speler.tokens < 1;
   $("btnSterTerug").classList.toggle("verborgen", !netIngeleverd);
-  $("sterMelding").textContent = netIngeleverd ? "Ster ingeleverd. Scan of trek een nieuw kaartje." : "";
+  $("sterMelding").textContent = netIngeleverd ? "Token ingeleverd. Scan of trek een nieuw kaartje." : "";
   if (!speler) { tl.append(el("div", "leeg", "Voeg hieronder spelers toe. Iedereen krijgt een startkaart.")); $("raadVelden").classList.add("verborgen"); return; }
 
   const kaarten = speler.kaarten.map(songById).sort((a, b) => a.year - b.year);
-  const magPlaatsen = huidig && !gecontroleerd && !speler.kaarten.includes(huidig.id);
+  const magPlaatsen = huidig && !gecontroleerd && !speler.kaarten.includes(huidig.id) && !(kerst.aan && kerst.gelegd.includes(huidig.id));
   $("plaatsInfo").textContent = magPlaatsen ? `${speler.naam}, kies waar kaart #${huidig.id} hoort:` : "";
 
   const slot = (i) => {
@@ -484,7 +528,7 @@ function tekenTijdlijn(){
   $("btnControleer").disabled = gekozenSlot === null;
 }
 
-/* ---------- sterren inleveren ---------- */
+/* ---------- tokens inleveren ---------- */
 function leverSterIn(){
   const speler = staat.spelers[staat.actief];
   if (!speler || speler.tokens < 1) return;
@@ -527,7 +571,7 @@ function titelGoed(gok, titel){
 }
 
 function controleer(){
-  const speler = staat.spelers[staat.actief];
+  const speler = spel().spelers[spel().actief];
   if (!huidig || !speler || gekozenSlot === null || gecontroleerd || speler.kaarten.includes(huidig.id)) return;
   const kaarten = speler.kaarten.map(songById).sort((a, b) => a.year - b.year);
   const voor = kaarten[gekozenSlot - 1], na = kaarten[gekozenSlot];
@@ -535,6 +579,7 @@ function controleer(){
   const tGoed = titelGoed($("raadTitel").value, huidig.title);
   const cGoed = componistGoed($("raadComp").value, huidig.composer);
 
+  if (kerst.aan) { controleerKerst(speler, jaarGoed, tGoed, cGoed); return; }
   gecontroleerd = true;
   if (!staat.gespeeld.includes(huidig.id)) staat.gespeeld.push(huidig.id);
   if (jaarGoed) speler.kaarten.push(huidig.id);
@@ -547,11 +592,11 @@ function controleer(){
   const ul = el("ul");
   if ($("raadTitel").value.trim()) ul.append(el("li", null, (tGoed ? "✓" : "✗") + " Titel: " + $("raadTitel").value.trim()));
   if ($("raadComp").value.trim()) ul.append(el("li", null, (cGoed ? "✓" : "✗") + " Componist: " + $("raadComp").value.trim()));
-  if (tGoed && cGoed) ul.append(el("li", null, "✦ Titel én componist goed: +1 ster"));
+  if (tGoed && cGoed) ul.append(el("li", null, "Titel én componist goed: +1 token"));
   if (ul.children.length) box.append(ul);
   // Handmatig corrigeren, want spelling is soms creatief
   if (!(tGoed && cGoed) && ($("raadTitel").value.trim() || $("raadComp").value.trim())) {
-    const k = el("button", "licht", "Toch goed geraden? +1 ster");
+    const k = el("button", "licht", "Toch goed geraden? +1 token");
     k.style.marginTop = "10px";
     k.onclick = () => { speler.tokens++; bewaar(); k.remove(); tekenTijdlijn(); };
     box.append(el("br"), k);
@@ -561,6 +606,91 @@ function controleer(){
   if (jaarGoed) confetti(speler.kaarten.length >= DOEL ? 400 : 120);
   if (speler.kaarten.length >= DOEL) u.append(el("div", "uitslag goed", `${speler.naam} heeft ${DOEL} kaarten en wint. Zalig kerstfeest!`));
   tekenTijdlijn();
+}
+
+/* ---------- 1e kerstdag editie: puntenteller ---------- */
+// Staat los van de tijdlijn, zodat een lopend tijdlijnspel bewaard blijft.
+function laadKerst(){
+  try { const k = JSON.parse(localStorage.getItem(KERST_OPSLAG)); if (k && [k.spelers, k.gespeeld, k.gelegd].every(Array.isArray)) return k; } catch {}
+  return leegKerst(false);
+}
+function leegKerst(aan){ return { aan, spelers: [], actief: 0, gespeeld: [], gelegd: [] }; }
+function bewaarKerst(){ localStorage.setItem(KERST_OPSLAG, JSON.stringify(kerst)); }
+const magOpen = (p) => p.punten >= KERST_PUNTEN && kerst.gespeeld.length >= KERST_KAARTEN;
+
+// Een kaart telt één keer mee, zodra het fragment speelt of het antwoord is onthuld.
+function telKaart(){
+  if (!kerst.aan || !huidig || kerst.gespeeld.includes(huidig.id)) return;
+  wijzigKerst(() => kerst.gespeeld.push(huidig.id));
+}
+function wijzigKerst(doe){
+  const eerst = kerst.spelers.filter(magOpen).length;
+  doe(); bewaarKerst(); tekenKerst();
+  if (kerst.spelers.filter(magOpen).length > eerst) confetti(400);
+}
+function kiesVorm(aan){
+  if (kerst.aan === aan) return;
+  kerst.aan = aan; gekozenSlot = null; gecontroleerd = false; $("uitslag").innerHTML = "";
+  bewaarKerst(); tekenKerst();
+}
+
+function tekenKerst(){
+  $("btnVormTijdlijn").classList.toggle("licht", kerst.aan);
+  $("btnVormKerst").classList.toggle("licht", !kerst.aan);
+  $("btnVormTijdlijn").setAttribute("aria-pressed", !kerst.aan);
+  $("btnVormKerst").setAttribute("aria-pressed", kerst.aan);
+  document.body.classList.toggle("kerst", kerst.aan);
+  $("tijdlijnKaart").classList.toggle("verborgen", kerst.aan && !kerst.spelers.length);
+
+  const n = kerst.gespeeld.length, nog = Math.max(0, KERST_KAARTEN - n);
+  $("kerstStand").textContent = nog ? `Kaarten gespeeld: ${n} van ${KERST_KAARTEN}` : `Kaarten gespeeld: ${n}. Het cadeautje mag open vanaf ${KERST_PUNTEN} punten.`;
+  const lijst = $("kerstSpelers"); lijst.innerHTML = "";
+  if (!kerst.spelers.length) lijst.append(el("div", "leeg", "Voor wie is de surprise? Vul hieronder de naam in."));
+  $("formKerst").classList.toggle("verborgen", kerst.spelers.length > 0); // er is één surprise
+  kerst.spelers.forEach((p) => {
+    const open = magOpen(p);
+    const rij = el("div", "punt-rij" + (open ? " open" : ""));
+    const aantal = el("div", "aantal", p.punten); aantal.append(el("small", null, ` / ${KERST_PUNTEN}`));
+    const knop = (tekst, erbij, uitleg, uit) => {
+      const b = el("button", erbij < 0 ? "licht" : "", tekst);
+      b.setAttribute("aria-label", `${p.naam}: ${uitleg}`); b.disabled = uit;
+      b.onclick = () => wijzigKerst(() => { p.punten = Math.max(0, p.punten + erbij); });
+      return b;
+    };
+    rij.append(el("div", "wie", p.naam), aantal, knop("−1", -1, "1 punt eraf", p.punten < 1),
+      knop("+1", 1, "1 punt erbij", false));
+    if (open) rij.append(el("div", "status", "Je mag je cadeautje openen!"));
+    else if (p.punten >= KERST_PUNTEN) rij.append(el("div", "status", `Genoeg punten! Nog ${nog} ${nog === 1 ? "kaart" : "kaarten"} spelen, dan mag je cadeautje open.`));
+    lijst.append(rij);
+  });
+  tekenTijdlijn();
+}
+// Titel, componist en exact jaartal zijn elk 1 punt; de plek in de tijdlijn bepaalt of de kaart blijft liggen.
+function controleerKerst(speler, plekGoed, tGoed, cGoed){
+  if (kerst.gelegd.includes(huidig.id)) return;
+  const jaar = $("raadJaar").value.trim(), jGoed = /^\d{3,4}$/.test(jaar) && Number(jaar) === huidig.year;
+  const erbij = [tGoed, cGoed, jGoed].filter(Boolean).length;
+  gecontroleerd = true;
+  wijzigKerst(() => {
+    if (!kerst.gespeeld.includes(huidig.id)) kerst.gespeeld.push(huidig.id);
+    kerst.gelegd.push(huidig.id);
+    if (plekGoed) speler.kaarten.push(huidig.id);
+    speler.punten += erbij;
+  });
+  onthul();
+  const box = el("div", "uitslag " + (plekGoed ? "goed" : "fout"), plekGoed ? "Goed geplaatst — de kaart blijft liggen." : "Helaas, verkeerde plek — de kaart gaat uit het spel.");
+  const ul = el("ul"), gok = (goed, wat, tekst) => { if (tekst) ul.append(el("li", null, `${goed ? "✓" : "✗"} ${wat}: ${tekst}${goed ? " (+1 punt)" : ""}`)); };
+  gok(tGoed, "Titel", $("raadTitel").value.trim()); gok(cGoed, "Componist", $("raadComp").value.trim()); gok(jGoed, "Jaartal", jaar);
+  if (erbij < 3) ul.append(el("li", null, "Hardop goed geraden of anders gespeld? Tik bij de puntenteller op ‘+1’."));
+  box.append(ul);
+  $("uitslag").innerHTML = ""; $("uitslag").append(box);
+  zachtNaar(box);
+}
+function kerstSpelerErbij(){
+  const veld = $("naamKerst"), naam = veld.value.trim().slice(0, 20);
+  if (!naam) { veld.focus(); return; }
+  veld.value = ""; veld.blur();
+  wijzigKerst(() => kerst.spelers.push({ naam, kaarten: [startkaart()], tokens: 0, punten: 0 }));
 }
 
 /* ---------- feestelijke effecten ---------- */
@@ -623,8 +753,15 @@ $("btnControleer").onclick = controleer;
 $("btnSter").onclick = leverSterIn;
 $("btnSterTerug").onclick = sterTerug;
 $("btnReset").onclick = () => { if (confirm("Nieuw spel beginnen? Alle tijdlijnen worden gewist.")) { staat = { spelers: [], actief: 0, gespeeld: [] }; sterIngeleverd = null; bewaar(); tekenTijdlijn(); } };
+$("btnVormTijdlijn").onclick = () => kiesVorm(false);
+$("btnVormKerst").onclick = () => kiesVorm(true);
+$("formKerst").onsubmit = (e) => { e.preventDefault(); kerstSpelerErbij(); };
+$("btnKerstReset").onclick = () => { if (confirm("Nieuw spel beginnen? De naam, de punten en de gespeelde kaarten worden gewist.")) { kerst = leegKerst(true); gekozenSlot = null; $("uitslag").innerHTML = ""; bewaarKerst(); tekenKerst(); } };
+// Scannen met de camera-app opent soms een nieuw tabblad: houd de punten in alle tabbladen gelijk.
+addEventListener("storage", (e) => { if (e.key === KERST_OPSLAG) { kerst = laadKerst(); tekenKerst(); } });
 addEventListener("hashchange", () => { const s = kaartUitUrl(); if (s) toonKaart(s, true); });
 
+tekenKerst();
 const start = kaartUitUrl();
 if (start) { toonKaart(start, true); confetti(80); }
 else { $("melding").textContent = "Scan een kaartje of trek een digitale kaart."; $("knoppenStart").classList.add("verborgen"); tekenTijdlijn(); }
